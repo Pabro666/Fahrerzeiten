@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'">
+<meta name="theme-color" content="#4a2b45">
+<meta name="robots" content="noindex">
+<title>Fahrerzeiten</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234a2b45'/%3E%3Cpath d='M8 20h28v24H8zM38 27h10l8 9v8H38z' fill='%23fff'/%3E%3Ccircle cx='19' cy='46' r='6' fill='%23b8975a' stroke='%234a2b45' stroke-width='3'/%3E%3Ccircle cx='46' cy='46' r='6' fill='%23b8975a' stroke='%234a2b45' stroke-width='3'/%3E%3C/svg%3E">
+<style>
+:root{--main:#4a2b45;--main2:#6a4263;--gold:#b8975a;--gold-l:#f1e8d6;--bg:#f6f3ee;--card:#fff;--line:#e3ddd2;--text:#231c22;--muted:#6b6470;
+--red:#b42318;--red-l:#fdecea;--green:#1f7a4d;--green-l:#e3f4ea;--blue:#1757ac;--blue-l:#e6f0fc;--orange:#9a4a10;--orange-l:#fdeee3;--yellow-l:#fff6dc;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 "Segoe UI",system-ui,-apple-system,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3{margin:0;color:var(--main);line-height:1.25}h2{font-size:21px}h3{font-size:16.5px}
+p{margin:.4em 0}small,.mut{color:var(--muted)}small{font-size:13px}
+header{background:var(--main);color:#fff;padding:10px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header h1{color:#fff;font-size:19px}.hlogo{width:34px;height:34px;flex:none}
+#today{font-size:13.5px;color:#eadfe8;flex:1;min-width:200px}#today b{color:#fff}
+.hbtn{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);color:#fff;border-radius:9px;padding:7px 13px;cursor:pointer}.hbtn:hover{background:rgba(255,255,255,.22)}
+.hbtn.chef{background:var(--gold);border-color:var(--gold);color:#231c22;font-weight:600}
+.st{font-size:13px;display:flex;align-items:center;gap:6px;color:#eadfe8}.dot{width:9px;height:9px;border-radius:50%;background:#aaa}.dot.ok{background:#5fd08d}.dot.err{background:#ff7a6b}
+nav{display:flex;gap:2px;padding:0 14px;background:#fff;border-bottom:1px solid var(--line);overflow-x:auto;position:sticky;top:0;z-index:5}
+nav button{border:0;background:none;padding:12px 14px 10px;cursor:pointer;border-bottom:3px solid transparent;color:var(--muted);white-space:nowrap}
+nav button:hover{color:var(--main)}nav button.on{color:var(--main);font-weight:600;border-color:var(--gold)}
+main{max-width:1380px;margin:0 auto;padding:18px 20px 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:16px;min-width:0}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.sp{flex:1}.between{justify-content:space-between}
+.btn{border:1px solid var(--line);background:#fff;border-radius:9px;padding:8px 14px;cursor:pointer}.btn:hover{border-color:var(--main2);background:#fbf9f6}
+.btn.pri{background:var(--main);border-color:var(--main);color:#fff;font-weight:600}.btn.pri:hover{background:var(--main2)}
+.btn.gold{background:var(--gold);border-color:var(--gold);font-weight:600}.btn.gold:hover{background:#c8a96d}
+.btn.red{color:var(--red);border-color:#eec5c1}.btn.sm{padding:4px 10px;font-size:13.5px}.btn:disabled{opacity:.5;cursor:default}
+.lnk{border:0;background:none;padding:0;color:var(--main2);text-decoration:underline;cursor:pointer}
+:focus-visible{outline:3px solid #c9a9c3;outline-offset:1px}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted);font-weight:600}
+input,select,textarea{border:1px solid #cfc7bb;border-radius:8px;padding:8px 10px;background:#fff;font-weight:400;font-size:15px;color:var(--text);max-width:100%}
+input[type=checkbox]{width:18px;height:18px;margin:0}input[type=color]{padding:2px;height:38px}
+.chk{display:flex;gap:9px;align-items:center;margin:8px 0}
+.form{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.full{grid-column:1/-1}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:2px solid var(--line);background:#fff;border-radius:11px;padding:8px 14px;cursor:pointer;display:flex;gap:8px;align-items:center;font-weight:600}
+.chip:hover{border-color:var(--main2)}.chip.on{border-color:var(--main);background:#f5edf3}.chip.add{border-style:dashed;font-weight:400}
+.kchip{border:1px solid var(--line);background:#fff;border-radius:7px;padding:3px 9px;cursor:pointer;font-size:13.5px}.kchip:hover,.kchip.on{border-color:var(--main);background:#f5edf3}
+.sw{width:12px;height:12px;border-radius:50%;flex:none;display:inline-block}
+table{border-collapse:collapse;width:100%}th{font-size:12.5px;color:var(--muted);text-align:left;font-weight:600;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:7px 8px;border-bottom:1px solid #f0ebe2}tr:last-child td{border-bottom:0}.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.click{cursor:pointer}tr.click:hover td{background:#fbf7f2}tfoot td{font-weight:700;border-top:2px solid var(--line)}
+.scroll{overflow-x:auto}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(430px,100%),1fr));gap:16px}.cards .card{margin:0}
+.tag{display:inline-block;border-radius:6px;padding:1px 7px;font-size:12.5px;background:#efeae1;color:#4c4550;white-space:nowrap}
+.tag.g{background:var(--green-l);color:#135535}.tag.r{background:var(--red-l);color:var(--red)}.tag.b{background:var(--blue-l);color:var(--blue)}.tag.o{background:var(--orange-l);color:var(--orange)}.tag.y{background:var(--gold-l);color:#5d4718}
+.note{border-radius:10px;padding:10px 14px;margin:10px 0;border:1px solid}.note.w{background:var(--yellow-l);border-color:#ecd9a0}.note.e{background:var(--red-l);border-color:#eec5c1}.note.i{background:var(--blue-l);border-color:#c5daf5}.note.ok{background:var(--green-l);border-color:#b9dfc9}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px;margin-bottom:16px}.tile{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 16px}.tile .v{font-size:25px;font-weight:650;color:var(--main);font-variant-numeric:tabular-nums}.tile .l{font-size:13px;color:var(--muted)}
+.week{display:grid;grid-template-columns:repeat(7,minmax(118px,1fr));gap:8px}.day{background:#fff;border:1px solid var(--line);border-radius:11px;padding:9px;min-height:130px}.day.t{border:2px solid var(--gold)}.day.hol{background:#f3efe8}.day h4{margin:0 0 7px;font-size:13.5px;color:var(--main);display:flex;justify-content:space-between}
+.tour{border-left:4px solid;background:#faf7f3;border-radius:6px;padding:5px 8px;margin-bottom:6px;font-size:13.5px;width:100%;text-align:left;border-top:0;border-right:0;border-bottom:0;cursor:pointer;display:block}.tour.aus{opacity:.65}.tour.aus b{text-decoration:line-through}
+.sub{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap}.sub button{border:1px solid var(--line);background:#fff;border-radius:20px;padding:6px 16px;cursor:pointer}.sub button.on{background:var(--main);color:#fff;border-color:var(--main)}
+dialog{border:0;border-radius:16px;padding:0;width:min(560px,94vw);max-height:92vh;box-shadow:0 20px 60px rgba(40,20,35,.35)}dialog.wide{width:min(980px,96vw)}dialog::backdrop{background:rgba(40,25,38,.45)}
+dialog form{padding:20px 22px}dialog h2{margin-bottom:12px}.dbtn{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}.derr{color:var(--red);font-weight:600;margin-top:10px}.derr:empty{display:none}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--main);color:#fff;border-radius:10px;padding:11px 20px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:50}#toast.on{opacity:1}
+#tip{position:fixed;background:#231c22;color:#fff;border-radius:8px;padding:7px 11px;font-size:13px;pointer-events:none;display:none;z-index:60;white-space:pre-line;max-width:280px}
+.welcome{max-width:640px;margin:8vh auto;text-align:center}.welcome .btn{font-size:16px;padding:12px 22px}
+details{margin:6px 0}summary{cursor:pointer;font-weight:600;color:var(--main)}
+svg text{font:12px "Segoe UI",system-ui,sans-serif;fill:var(--muted)}.hot{cursor:pointer}
+code{background:#f0ebe2;border-radius:5px;padding:1px 6px}.rec{font:600 21px/1.5 Consolas,monospace;letter-spacing:2px;background:var(--gold-l);border-radius:10px;padding:12px;text-align:center;user-select:all}
+#print{display:none}
+@media(max-width:900px){.week{grid-template-columns:1fr 1fr}}
+@media print{@page{margin:14mm}body{background:#fff;font-size:11.5pt}body>*:not(#print){display:none!important}#print{display:block!important}#print .pg{break-after:page}#print .pg:last-child{break-after:auto}#print h1{font-size:17pt;color:#000}#print h2,#print h3{color:#000}#print table{margin:10px 0 16px}#print td,#print th{border-bottom:1px solid #bbb;color:#000;padding:4px 6px}#print tr{break-inside:avoid}.sig{margin-top:44px;display:flex;gap:40px}.sig div{border-top:1px solid #000;flex:1;padding-top:4px;font-size:10pt}}
+</style>
+</head>
+<body>
+<div id="root"></div><div id="toast" role="status"></div><div id="tip"></div><div id="print"></div>
+<script>
+'use strict';
+/* =====================================================================
+   Fahrerzeiten – Zeiterfassung und Lohnübersicht für Fahrer
+   Eine Datei, keine Bibliotheken, kein Server. Hinweise: CLAUDE.md
+   ===================================================================== */
+const APP_VERSION = '1.0';
+const DATA_DIR = 'Daten', BACKUP_DIR = 'Sicherungen';
+
+/* ---------- Hilfen ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const p2 = n => String(n).padStart(2, '0');
+const uid = () => [...crypto.getRandomValues(new Uint8Array(8))].map(b => p2(b.toString(16))).join('');
+const ls = { get(k){ try { return localStorage.getItem('fz-' + k); } catch { return null; } }, set(k, v){ try { v == null ? localStorage.removeItem('fz-' + k) : localStorage.setItem('fz-' + k, v); } catch {} } };
+class UserErr extends Error {}
+const WD = ['', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
+const MON = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+
+/* Datum: immer Text JJJJ-MM-TT, gerechnet wird in UTC (keine Sommerzeit-Fallen) */
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); };
+const D = iso => new Date(iso + 'T00:00:00Z');
+const isoOf = d => d.toISOString().slice(0, 10);
+const addDays = (iso, n) => { const d = D(iso); d.setUTCDate(d.getUTCDate() + n); return isoOf(d); };
+const wday = iso => D(iso).getUTCDay() || 7;
+const fd = iso => iso ? iso.slice(8) + '.' + iso.slice(5, 7) + '.' + iso.slice(0, 4) : '';
+const fdw = iso => WD[wday(iso)].slice(0, 2) + ' ' + fd(iso);
+const fts = ts => { const d = new Date(ts); return p2(d.getDate()) + '.' + p2(d.getMonth() + 1) + '.' + d.getFullYear() + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes()); };
+const isDate = s => /^\d{4}-\d\d-\d\d$/.test(s || '') && !isNaN(D(s)) && isoOf(D(s)) === s;
+const isTime = s => /^([01]\d|2[0-3]):[0-5]\d$/.test(s || '');
+const mLabel = ym => MON[+ym.slice(5) - 1] + ' ' + ym.slice(0, 4);
+const nextYm = ym => { let y = +ym.slice(0, 4), m = +ym.slice(5) + 1; if (m > 12) { m = 1; y++; } return y + '-' + p2(m); };
+function isoWeek(iso){ const d = D(iso); d.setUTCDate(d.getUTCDate() + 4 - (d.getUTCDay() || 7)); return Math.ceil(((d - Date.UTC(d.getUTCFullYear(), 0, 1)) / 864e5 + 1) / 7); }
+const HOLC = {};
+function holidays(y){ // Feiertage Nordrhein-Westfalen
+  if (HOLC[y]) return HOLC[y];
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const mo = Math.floor((h + l - 7 * m + 114) / 31), da = (h + l - 7 * m + 114) % 31 + 1, o = y + '-' + p2(mo) + '-' + p2(da);
+  return HOLC[y] = { [y + '-01-01']: 'Neujahr', [addDays(o, -2)]: 'Karfreitag', [addDays(o, 1)]: 'Ostermontag', [y + '-05-01']: 'Tag der Arbeit', [addDays(o, 39)]: 'Christi Himmelfahrt', [addDays(o, 50)]: 'Pfingstmontag', [addDays(o, 60)]: 'Fronleichnam', [y + '-10-03']: 'Tag der Deutschen Einheit', [y + '-11-01']: 'Allerheiligen', [y + '-12-25']: '1. Weihnachtstag', [y + '-12-26']: '2. Weihnachtstag' };
+}
+const holiday = iso => holidays(+iso.slice(0, 4))[iso] || '';
+/* Zeiten in Minuten, Geld in Cent – damit gibt es keine Rundungsfehler */
+const toM = t => +t.slice(0, 2) * 60 + +t.slice(3);
+const mins = e => Math.max(0, toM(e.e) - toM(e.s) + (e.korr || 0));
+const nf = (v, n = 2) => v.toLocaleString('de-DE', { minimumFractionDigits: n, maximumFractionDigits: n });
+const hrs = m => nf(m / 60) + ' h';
+const hm = m => Math.floor(m / 60) + ':' + p2(Math.round(m % 60)) + ' Std.';
+const eur = c => nf((c || 0) / 100) + ' €';
+function parseNum(s){ s = String(s ?? '').trim().replace(/[€%\s]/g, ''); if (!s) return NaN; if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.'); return /^-?\d+(\.\d+)?$/.test(s) ? +s : NaN; }
+const parseCents = s => Math.round(parseNum(s) * 100);
+const median = a => { if (!a.length) return NaN; const s = [...a].sort((x, y) => x - y), h = s.length >> 1; return s.length % 2 ? s[h] : (s[h - 1] + s[h]) / 2; };
+const mean = a => a.reduce((x, y) => x + y, 0) / a.length;
+const sum = (a, f) => a.reduce((x, y) => x + f(y), 0);
+
+/* ---------- Speicherort ----------
+   Jeder PC schreibt NUR seine eigene Datei (Daten/pc-….json) und liest alle.
+   Dadurch können sich gleichzeitige Eingaben nie gegenseitig überschreiben. */
+class FolderFS {
+  constructor(dir){ this.dir = dir; }
+  sub(n){ return this.dir.getDirectoryHandle(n, { create: true }); }
+  async list(){ const d = await this.sub(DATA_DIR), out = []; for await (const [n, h] of d.entries()) { if (h.kind !== 'file' || !/^pc-[a-z0-9]+\.json$/.test(n)) continue; try { const f = await h.getFile(); out.push({ name: n, mod: f.lastModified, size: f.size, text: () => f.text() }); } catch (e) { if (e.name !== 'NotFoundError') throw e; } } return out; }
+  async put(sub, name, text){ const d = await this.sub(sub), h = await d.getFileHandle(name, { create: true }), w = await h.createWritable(); await w.write(text); await w.close(); if (await (await h.getFile()).text() !== text) throw new Error('Die Datei wurde nicht vollständig geschrieben.'); }
+  write(name, text){ return this.put(DATA_DIR, name, text); }
+  async backups(){ const d = await this.sub(BACKUP_DIR), out = []; for await (const [n, h] of d.entries()) if (h.kind === 'file' && /\.json$/.test(n)) out.push(n); return out.sort().reverse(); }
+  async readBackup(n){ return (await (await (await this.sub(BACKUP_DIR)).getFileHandle(n)).getFile()).text(); }
+  backup(n, t){ return this.put(BACKUP_DIR, n, t); }
+  async dropBackup(n){ await (await this.sub(BACKUP_DIR)).removeEntry(n); }
+}
+class DemoFS { // Probemodus: nur im Arbeitsspeicher
+  constructor(){ this.f = {}; this.b = {}; }
+  async list(){ return Object.entries(this.f).map(([name, x]) => ({ name, mod: x.mod, size: x.t.length, text: async () => x.t })); }
+  async write(n, t){ this.f[n] = { t, mod: Date.now() + Math.random() }; }
+  async backups(){ return Object.keys(this.b).sort().reverse(); } async readBackup(n){ return this.b[n]; } async backup(n, t){ this.b[n] = t; } async dropBackup(n){ delete this.b[n]; }
+}
+let fs = null, demo = false, recs = new Map(), files = new Map(), bad = new Set(), maxV = 0, online = false, lastErr = null, lastSync = 0;
+let pcId = ls.get('pc'); if (!/^[a-z0-9]+$/.test(pcId || '')) { pcId = uid(); ls.set('pc', pcId); }
+const pcName = () => ls.get('pcname') || 'PC ' + pcId.slice(0, 4);
+const ownFile = () => 'pc-' + pcId + '.json';
+const okRec = r => r && typeof r === 'object' && typeof r.id === 'string' && typeof r.t === 'string' && Number.isFinite(r.v);
+const newer = (a, b) => !b || a.v > b.v || (a.v === b.v && String(a.pc) > String(b.pc));
+
+async function loadFile(f){
+  const j = JSON.parse(await f.text());
+  if (!j || j.app !== 'fahrerzeiten' || !Array.isArray(j.recs)) throw new SyntaxError('Kein Fahrerzeiten-Format');
+  return j.recs.filter(okRec);
+}
+function merge(){
+  const m = new Map(); maxV = 0;
+  for (const { recs: list } of files.values()) for (const r of list) { if (newer(r, m.get(r.id))) m.set(r.id, r); if (r.v > maxV) maxV = r.v; }
+  recs = m; idx = null;
+}
+async function refresh(force){
+  let changed = false;
+  for (const f of await fs.list()) {
+    const c = files.get(f.name);
+    if (!force && c && c.mod === f.mod && c.size === f.size) continue;
+    try { const list = await loadFile(f), key = list.map(r => r.id + r.v).join(); if (bad.delete(f.name) || !c || (c.key ?? c.recs.map(r => r.id + r.v).join()) !== key) changed = true; files.set(f.name, { mod: f.mod, size: f.size, key, recs: list }); }
+    catch (e) { if (e instanceof SyntaxError) { if (!bad.has(f.name)) changed = true; bad.add(f.name); } else throw e; }
+  }
+  if (changed) { merge(); await decryptAll(); }
+  online = true; lastErr = null; lastSync = Date.now();
+  return changed;
+}
+const locked = fn => navigator.locks ? navigator.locks.request('fahrerzeiten-schreiben', fn) : fn();
+let queue = Promise.resolve();
+/* Jede Änderung: neuesten Stand lesen → prüfen (fn darf UserErr werfen) → schreiben */
+function save(fn){
+  const p = queue.then(() => locked(async () => {
+    try { await refresh(true); } catch (e) { online = false; lastErr = e; throw new Error('Der Datenordner ist gerade nicht erreichbar. Es wurde nichts gespeichert.'); }
+    const out = await fn(); if (!out || !out.length) return;
+    if (bad.has(ownFile())) { // eigene Datei beschädigt: nie überschreiben, sondern mit neuer Datei weiterarbeiten
+      const keep = files.get(ownFile())?.recs || []; pcId = uid(); ls.set('pc', pcId); files.set(ownFile(), { recs: keep });
+    }
+    const own = new Map((files.get(ownFile())?.recs || []).map(r => [r.id, r]));
+    let v = Math.max(Date.now(), maxV + 1);
+    for (const r of out) own.set(r.id, { ...r, v: v++, pc: pcId });
+    const list = [...own.values()], text = JSON.stringify({ app: 'fahrerzeiten', format: 1, pc: pcId, recs: list });
+    try { await fs.write(ownFile(), text); } catch (e) { online = false; lastErr = e; throw new Error('Speichern hat nicht geklappt (' + (e.message || e.name) + '). Bitte noch einmal versuchen.'); }
+    files.set(ownFile(), { mod: -1, size: -1, recs: list }); merge(); await decryptAll();
+  }));
+  queue = p.catch(() => {});
+  return p.then(() => { dailyBackup(); render(); });
+}
+const snapshotText = () => JSON.stringify({ app: 'fahrerzeiten-sicherung', at: Date.now(), recs: [...recs.values()] });
+async function dailyBackup(){
+  if (!recs.size || ls.get('bak') === today() && !demo) return;
+  try {
+    const n = 'sicherung-' + today() + '.json', all = await fs.backups();
+    if (!all.includes(n)) await fs.backup(n, snapshotText());
+    // 60 Tagesstände behalten, davon ältere nur noch vom Monatsersten bzw. ersten Stand des Monats
+    const days = all.filter(x => /^sicherung-\d{4}-\d\d-\d\d\.json$/.test(x)), old = days.slice(60), first = {}; for (const x of [...days].reverse()) first[x.slice(10, 17)] ||= x;
+    for (const x of old) if (first[x.slice(10, 17)] !== x) await fs.dropBackup(x);
+    if (!demo) ls.set('bak', today());
+  } catch {}
+}
+
+/* ---------- Verschlüsselung des Chef-Bereichs ----------
+   Löhne, Vorschüsse, Abrechnungen liegen verschlüsselt in den Dateien (AES-256-GCM).
+   Der Datenschlüssel ist zweimal verpackt: mit der Chef-PIN und mit dem Wiederherstellungscode. */
+const te = new TextEncoder(), td = new TextDecoder(), ITER = 600000;
+const b64 = u => { let s = ''; u = new Uint8Array(u); for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode(...u.subarray(i, i + 8192)); return btoa(s); };
+const ub64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const rnd = n => crypto.getRandomValues(new Uint8Array(n));
+let chef = null; // { key, raw, dec: Map(id → {v, x}) }
+async function kek(pw, salt, iter){ const k = await crypto.subtle.importKey('raw', te.encode(pw.normalize('NFC')), 'PBKDF2', false, ['deriveKey']); return crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: iter }, k, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']); }
+async function wrap(raw, pw){ const s = rnd(16), i = rnd(12); return { n: ITER, s: b64(s), i: b64(i), c: b64(await crypto.subtle.encrypt({ name: 'AES-GCM', iv: i }, await kek(pw, s, ITER), raw)) }; }
+async function unwrap(w, pw){ try { return new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: ub64(w.i) }, await kek(pw, ub64(w.s), w.n), ub64(w.c))); } catch { return null; } }
+const impKey = raw => crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt', 'decrypt']);
+async function enc(id, obj){ const i = rnd(12); return { i: b64(i), c: b64(await crypto.subtle.encrypt({ name: 'AES-GCM', iv: i, additionalData: te.encode(id) }, chef.key, te.encode(JSON.stringify(obj)))) }; }
+async function decryptAll(){
+  const c = chef; if (!c) return; c.fail = 0;
+  for (const r of recs.values()) { if (!r.e || c.dec.get(r.id)?.v === r.v) continue;
+    try { c.dec.set(r.id, { v: r.v, x: JSON.parse(td.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: ub64(r.e.i), additionalData: te.encode(r.id) }, c.key, ub64(r.e.c)))) }); }
+    catch { c.dec.delete(r.id); c.fail++; } }
+  idx = null;
+}
+const vault = () => recs.get('vault')?.d;
+const recCode = () => { const A = 'ACDEFGHJKMNPQRTWXY34679'; let s = ''; while (s.length < 16) { const b = rnd(1)[0]; if (b < 253) s += A[b % 23]; } return s.match(/.{4}/g).join('-'); };
+const normCode = s => String(s).toUpperCase().replace(/[^A-Z0-9]/g, '');
+async function createVault(pin){
+  const raw = rnd(32), code = recCode(), d = { vid: uid(), pin: await wrap(raw, pin), rec: await wrap(raw, normCode(code)) };
+  await save(() => { if (vault()) throw new UserErr('Es gibt schon eine Chef-PIN. Bitte mit dieser anmelden.'); return [{ id: 'vault', t: 'vault', d }]; });
+  await openChef(raw); return code;
+}
+async function openChef(raw){ chef = { raw, key: await impKey(raw), dec: new Map() }; await decryptAll(); lastAct = Date.now(); render(); }
+function lockChef(){ chef = null; idx = null; if (['pay', 'log'].includes(tab) || (tab === 'stat' && !cfg().statStaff)) tab = 'time'; document.querySelectorAll('dialog').forEach(d => d.remove()); $('#print').innerHTML = ''; render(); }
+
+/* ---------- Datensätze ----------
+   offen: driver, entry, slot, exc, set, cut (nur Liste der Fahrten) · verschlüsselt (t:'x'): wage, adj, pay, cset, cut.e */
+let idx = null;
+function I(){ // Index über alle gültigen Datensätze
+  if (idx) return idx;
+  const x = { driver: [], entry: [], slot: [], exc: [], cut: [], wage: [], adj: [], pay: [], cset: [] };
+  for (const r of recs.values()) {
+    if (r.del) continue;
+    if (r.t === 'x') { const o = chef?.dec.get(r.id)?.x; if (o && x[o.t]) x[o.t].push({ id: r.id, ...o.d }); }
+    else if (r.t === 'cut') x.cut.push({ id: r.id, ...r.d, snap: r.e ? chef?.dec.get(r.id)?.x : null });
+    else if (x[r.t]) x[r.t].push({ id: r.id, ...r.d });
+  }
+  x.driver.sort((a, b) => (a.kind === 'ersatz') - (b.kind === 'ersatz') || (a.no || 0) - (b.no || 0) || a.name.localeCompare(b.name, 'de'));
+  x.entry.sort((a, b) => a.date.localeCompare(b.date) || a.s.localeCompare(b.s));
+  x.cut.sort((a, b) => a.at - b.at);
+  x.closed = new Map(); for (const c of x.cut) for (const id of c.ids) x.closed.set(id, c.id);
+  x.adjClosed = new Set(); for (const c of x.cut) for (const p of c.snap?.rows || []) for (const a of p.adj) x.adjClosed.add(a.id);
+  x.dById = new Map(x.driver.map(d => [d.id, d]));
+  return idx = x;
+}
+const CFG0 = { kz: [], short: 90, long: 210, noon: '14:30', statStaff: false, lock: 10, firm: '' };
+const cfg = () => ({ ...CFG0, ...(recs.get('set')?.d || {}) });
+const CSET0 = { ded: 360, ersatz: null, mail: '', lim: { 2025: [1282, 55600], 2026: [1390, 60300], 2027: [1460, 63300] } };
+const cset = () => { const o = I().cset[0] || {}; return { ...CSET0, ...o, lim: { ...CSET0.lim, ...(o.lim || {}) } }; };
+const COLORS = ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac', '#008a17', '#6a4ce2', '#ec4647'];
+const drv = id => I().dById.get(id) || { id, name: (recs.get(id)?.d?.name || 'Unbekannt'), color: '#888' };
+const sw = d => `<span class="sw" style="background:${esc(/^#[0-9a-f]{6}$/i.test(d.color) ? d.color : '#888')}"></span>`;
+const lastCut = () => I().cut[I().cut.length - 1];
+const openEntries = () => I().entry.filter(e => !I().closed.has(e.id));
+const openAdj = () => I().adj.filter(a => !I().adjClosed.has(a.id));
+const FIELD = { d: 'Fahrer', date: 'Datum', s: 'Start', e: 'Ende', korr: 'Korrektur', stops: 'Stopps', note: 'Notiz', kz: 'Kürzel', name: 'Name', kind: 'Art', color: 'Farbe', phone: 'Telefon', off: 'inaktiv', wd: 'Wochentag', weeks: 'Rhythmus', from: 'gültig ab', to: 'gültig bis' };
+function mk(id, t, d, who, act){ // offener Datensatz mit Verlauf
+  const o = recs.get(id), c = [];
+  if (o && !o.del && !act) for (const k in FIELD) if (k in d || k in (o.d || {})) if (JSON.stringify(o.d?.[k] ?? '') !== JSON.stringify(d[k] ?? '')) c.push([k, o.d?.[k] ?? '', d[k] ?? '']);
+  return { id, t, d, h: [...(o?.h || []), { at: Date.now(), k: who, p: pcName(), a: act || (o ? (o.del ? 'wiederhergestellt' : 'geändert') : 'angelegt'), ...(c.length ? { c } : {}) }].slice(-40) };
+}
+const rm = (id, who) => { const o = recs.get(id); return { ...mk(id, o.t, o.d, who, 'gelöscht'), ...(o.e ? { e: o.e } : {}), del: true }; };
+async function mkx(id, t, d, act){ const o = chef.dec.get(id)?.x; return { id, t: 'x', e: await enc(id, { t, d, h: [...(o?.h || []), { at: Date.now(), k: 'Chef', p: pcName(), a: act || (o ? 'geändert' : 'angelegt'), old: o ? o.d : undefined }].slice(-20) }) }; }
+
+/* ---------- Lohnrechnung ---------- */
+const wageOf = id => I().wage.find(w => w.d === id);
+function rateOn(id, date){ // Cent je Stunde oder null
+  const h = (wageOf(id)?.hist || []).filter(x => x.from <= date).sort((a, b) => a.from.localeCompare(b.from));
+  if (h.length) return h[h.length - 1].ct;
+  return !wageOf(id)?.hist?.length && drv(id).kind === 'ersatz' ? cset().ersatz : null;
+}
+const dedOf = id => wageOf(id)?.ded ?? cset().ded;
+const limOf = date => { const l = cset().lim, y = Object.keys(l).filter(k => k <= date.slice(0, 4)).sort(); return l[y[y.length - 1]] || [0, 0]; };
+const ADJ = { vor: ['Vorschuss / schon ausgezahlt', -1], plus: ['Zulage / Bonus (Brutto)', 1], ausl: ['Auslagen (z. B. Tanken, ohne Abzug)', 1] };
+function payRow(id, list, adj){
+  const es = list.map(e => ({ id: e.id, date: e.date, s: e.s, e: e.e, korr: e.korr || 0, stops: e.stops || 0, note: e.note || '', kz: e.kz, min: mins(e), rate: rateOn(id, e.date) }));
+  const g = new Map(); for (const e of es) if (e.rate != null) g.set(e.rate, (g.get(e.rate) || 0) + e.min);
+  const lines = [...g].map(([rate, min]) => ({ rate, min, sum: Math.round(min * rate / 60) }));
+  const by = k => sum(adj.filter(a => a.k === k), a => a.ct), base = sum(lines, l => l.sum), gross = base + by('plus');
+  const net = Math.round(gross * (10000 - dedOf(id)) / 10000);
+  return { d: id, name: drv(id).name, kind: drv(id).kind, es, lines, adj: adj.map(a => ({ id: a.id, date: a.date, k: a.k, ct: a.ct, note: a.note || '' })), min: sum(es, e => e.min), base, plus: by('plus'), gross, dedP: dedOf(id), ded: gross - net, net, ausl: by('ausl'), vor: by('vor'), pay: net + by('ausl') - by('vor'), noRate: es.some(e => e.rate == null) };
+}
+function payroll(upTo){ // offene Fahrten/Buchungen bis Stichtag
+  const es = openEntries().filter(e => e.date <= upTo), ad = openAdj().filter(a => a.date <= upTo);
+  const ids = [...new Set([...es.map(e => e.d), ...ad.map(a => a.d)])], ord = I().driver.map(d => d.id);
+  return ids.sort((a, b) => ord.indexOf(a) - ord.indexOf(b)).map(id => payRow(id, es.filter(e => e.d === id), ad.filter(a => a.d === id)));
+}
+const tot = rows => { const t = {}; for (const k of ['min', 'gross', 'ded', 'net', 'ausl', 'vor', 'plus', 'pay']) t[k] = sum(rows, r => r[k]); t.n = sum(rows, r => r.es.length); return t; };
+function payWarn(rows, date){
+  const w = [], l = limOf(date);
+  for (const r of rows) {
+    if (r.noRate) w.push(['e', `<b>${esc(r.name)}</b>: Es ist noch kein Stundenlohn hinterlegt. <button class="lnk" data-a="wage" data-id="${esc(r.d)}">Lohn eintragen</button>`]);
+    const low = [...new Set(r.es.filter(e => e.rate != null && e.rate < limOf(e.date)[0]).map(e => e.date.slice(0, 4)))];
+    for (const y of low) w.push(['w', `<b>${esc(r.name)}</b>: Der Stundenlohn liegt unter dem gesetzlichen Mindestlohn ${y} (${eur(limOf(y + '-01-01')[0])}).`]);
+    if (r.gross > l[1]) w.push(['w', `<b>${esc(r.name)}</b>: ${eur(r.gross)} brutto liegen über der Minijob-Grenze von ${eur(l[1])} im Monat. Bitte mit dem Steuerberater klären.`]);
+    if (r.pay < 0) w.push(['w', `<b>${esc(r.name)}</b>: Es wurde mehr vorab ausgezahlt als verdient (${eur(r.pay)}). Der Rest wird nicht automatisch in den nächsten Monat übernommen – bitte dort als Vorschuss buchen.`]);
+  }
+  return w;
+}
+function wageOutlook(){ // Mindestlohn heute und zum nächsten Jahreswechsel (60 Tage vorher)
+  const t = today(), ny = (+t.slice(0, 4) + 1) + '-01-01', dates = [t, ...(D(ny) - D(t) < 60 * 864e5 && cset().lim[ny.slice(0, 4)] ? [ny] : [])], w = [];
+  for (const d of I().driver) if (!d.off) for (const x of dates) { const r = rateOn(d.id, x); if (r != null && r < limOf(x)[0]) { w.push(['w', `<b>${esc(d.name)}</b>: ${x === t ? 'Aktuell' : 'Ab ' + fd(x)} gilt ein Mindestlohn von ${eur(limOf(x)[0])}, hinterlegt sind ${eur(r)}. <button class="lnk" data-a="wage" data-id="${esc(d.id)}">Lohn anpassen</button>`]); } }
+  return w;
+}
+const notes = l => l.map(([k, t]) => `<div class="note ${k}">${t}</div>`).join('');
+
+/* ---------- Dienstplan ---------- */
+function toursOn(date){
+  const out = [], hol = holiday(date), ex = I().exc.filter(x => x.date === date);
+  for (const s of I().slot) {
+    if (s.wd !== wday(date) || (s.from && date < s.from) || (s.to && date > s.to) || (s.weeks === 'g' && isoWeek(date) % 2) || (s.weeks === 'u' && !(isoWeek(date) % 2)) || drv(s.d).off) continue;
+    const a = ex.find(x => x.k === 'aus' && x.d === s.d && (!x.slot || x.slot === s.id));
+    out.push({ d: s.d, s: s.s, e: s.e, slot: s.id, off: !!a || !!hol, exc: a, why: a ? 'fällt aus' : hol ? 'Feiertag' : '' });
+  }
+  for (const x of ex) if (x.k === 'extra') out.push({ d: x.d, s: x.s, e: x.e, exc: x, extra: true, why: 'zusätzlich' });
+  return out.sort((a, b) => (a.s || '').localeCompare(b.s || ''));
+}
+function missing(upTo){
+  const t = addDays(today(), -1), end = upTo && upTo < t ? upTo : t, lc = lastCut(); let d = addDays(today(), -35); if (lc && lc.upTo >= d) d = addDays(lc.upTo, 1);
+  const out = [];
+  for (; d <= end; d = addDays(d, 1)) { const seen = {}; for (const x of toursOn(d)) { if (x.off) continue; seen[x.d] = (seen[x.d] || 0) + 1; if (I().entry.filter(e => e.d === x.d && e.date === d).length < seen[x.d]) out.push({ date: d, ...x }); } }
+  return out;
+}
+
+/* ---------- Dialoge ---------- */
+function toast(t){ const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 2800); }
+function dlg({ title, body, ok = 'Speichern', run, wide, cls = 'pri', cancel = 'Abbrechen', extra = '', init }){
+  const d = document.createElement('dialog'); if (wide) d.className = 'wide';
+  d.innerHTML = `<form novalidate autocomplete="off"><h2>${title}</h2><div class="dbody">${body}</div><div class="derr" role="alert"></div><div class="dbtn">${extra}<span class="sp"></span>${cancel ? `<button type="button" class="btn" data-x>${cancel}</button>` : ''}${ok ? `<button class="btn ${cls}" data-ok>${ok}</button>` : ''}</div></form>`;
+  document.body.append(d); const err = d.querySelector('.derr'); let busy = false;
+  d.close2 = () => { d.close(); d.remove(); };
+  d.querySelector('[data-x]')?.addEventListener('click', d.close2); d.addEventListener('close', () => d.remove());
+  if (!cancel) d.addEventListener('cancel', e => e.preventDefault());
+  d.val = n => { const e = d.querySelector(`[name="${n}"]`); return e.type === 'checkbox' ? e.checked : e.value.trim(); };
+  d.exec = async f => { if (busy) return; busy = true; err.textContent = ''; const b = d.querySelector('[data-ok]'); if (b) b.disabled = true; try { if (await f(d) !== false) d.close2(); } catch (e) { if (!(e instanceof UserErr)) console.error(e); err.textContent = e.message || String(e); } finally { busy = false; if (b) b.disabled = false; } };
+  d.querySelector('form').addEventListener('submit', e => { e.preventDefault(); if (run) d.exec(run); else d.close2(); });
+  d.showModal(); init?.(d); return d;
+}
+const ask = (title, body, ok, cls = 'pri') => new Promise(res => { const d = dlg({ title, body, ok, cls, run: () => { res(true); } }); d.addEventListener('close', () => res(false)); });
+const fld = (label, html, c = '') => `<label class="f ${c}">${label}${html}</label>`;
+const inp = (n, v = '', a = '') => `<input name="${n}" value="${esc(v)}" ${a}>`;
+const sel = (n, opts, v, a = '') => `<select name="${n}" ${a}>${opts.map(([k, t]) => `<option value="${esc(k)}" ${String(k) === String(v) ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>`;
+/* Kürzel: Pflichtfeld für Mitarbeiter, beim Chef vorbelegt */
+const knownKz = () => { const c = {}; for (const e of I().entry.slice(-150)) if (e.kz) c[e.kz] = 1; const s = cfg().kz.map(k => k.k); return [...s, ...Object.keys(c).filter(k => !s.includes(k) && k !== 'Chef')].slice(0, 24); };
+const kzField = (v = chef ? 'Chef' : '') => `<div class="full"><label class="f">Dein Kürzel (Pflicht)${inp('kz', v, 'maxlength="8" style="width:130px"')}</label><div class="chips" style="margin-top:7px">${knownKz().map(k => `<button type="button" class="kchip" data-kz="${esc(k)}" title="${esc(cfg().kz.find(x => x.k === k)?.n || '')}">${esc(k)}</button>`).join('')}</div></div>`;
+function needKz(v){ v = v.trim(); if (!v) throw new UserErr('Bitte dein Kürzel eintragen.'); return knownKz().find(k => k.toLowerCase() === v.toLowerCase()) || v; }
+
+/* ---------- Fahrten eintragen ---------- */
+const drvOpts = (cur, all) => I().driver.filter(d => all || !d.off || d.id === cur).map(d => [d.id, d.name + (d.kind === 'ersatz' ? ' (Ersatz)' : '')]);
+let draft = newDraft();
+function newDraft(date = today()){ return { d: '', date, s: '', e: '', korr: '', stops: '', note: '', kz: '' }; }
+function checkEntry(x){ // prüft und liefert sauberen Datensatz
+  if (!x.d || !I().dById.has(x.d)) throw new UserErr('Bitte einen Fahrer auswählen.');
+  if (!isDate(x.date)) throw new UserErr('Bitte ein gültiges Datum eintragen.');
+  if (x.date > today()) throw new UserErr('Das Datum liegt in der Zukunft.');
+  if (!isTime(x.s) || !isTime(x.e)) throw new UserErr('Bitte Start und Ende eintragen.');
+  if (toM(x.e) <= toM(x.s)) throw new UserErr('Das Ende muss nach dem Start liegen.');
+  const korr = x.korr === '' ? 0 : parseNum(x.korr), stops = x.stops === '' ? 0 : parseNum(x.stops);
+  if (!Number.isInteger(korr) || Math.abs(korr) > 600) throw new UserErr('Korrektur bitte in ganzen Minuten eintragen, z. B. 60 oder -15.');
+  if (!Number.isInteger(stops) || stops < 0 || stops > 500) throw new UserErr('Stopps bitte als ganze Zahl eintragen.');
+  const r = { d: x.d, date: x.date, s: x.s, e: x.e, korr, stops, note: x.note.trim().slice(0, 300), kz: needKz(x.kz) };
+  if (korr && !r.note) throw new UserErr('Bitte bei einer Korrektur kurz den Grund als Notiz eintragen.');
+  if (mins(r) <= 0) throw new UserErr('Nach der Korrektur bleibt keine Zeit übrig.');
+  return r;
+}
+async function confirmEntry(r, id){ // Rückfragen bei Auffälligkeiten
+  const q = [], ov = I().entry.find(e => e.id !== id && e.d === r.d && e.date === r.date && toM(e.s) < toM(r.e) && toM(r.s) < toM(e.e));
+  if (ov) q.push(`Für <b>${esc(drv(r.d).name)}</b> ist am ${fdw(r.date)} schon <b>${ov.s}–${ov.e}</b> eingetragen (Kürzel ${esc(ov.kz)}). Die Zeiten überschneiden sich.`);
+  if (mins(r) > Math.max(360, cfg().long + 60)) q.push(`Die Fahrt dauert <b>${hm(mins(r))}</b>. Stimmt das?`);
+  if (r.date < addDays(today(), -45)) q.push(`Das Datum <b>${fdw(r.date)}</b> liegt mehr als 6 Wochen zurück.`);
+  else if (lastCut() && !I().closed.has(id) && r.date <= lastCut().upTo) q.push(`Der Zeitraum bis ${fd(lastCut().upTo)} ist schon abgerechnet. Die Fahrt zählt deshalb als <b>Nachtrag</b> im laufenden Monat.`);
+  return !q.length || ask('Bitte kurz prüfen', q.map(x => `<p>${x}</p>`).join(''), 'Ja, trotzdem speichern');
+}
+const guardOpen = id => { if (I().closed.has(id)) throw new UserErr('Diese Fahrt ist bereits abgerechnet und kann nicht mehr geändert werden.'); if (!recs.get(id) || recs.get(id).del) throw new UserErr('Diese Fahrt wurde inzwischen gelöscht.'); };
+async function submitDraft(){
+  const er = $('#ferr'), btn = $('#fsave'); if (btn.disabled) return; er.textContent = ''; btn.disabled = true;
+  try { const r = checkEntry(draft); if (!await confirmEntry(r)) return; const id = 'e-' + uid(); await save(() => [mk(id, 'entry', r, r.kz)]); const n = drv(r.d).name; draft = newDraft(r.date); render(); toast(`✓ Gespeichert: ${n}, ${fdw(r.date)}, ${hrs(mins(r))}`); }
+  catch (e) { if (!(e instanceof UserErr)) console.error(e); if ($('#ferr')) $('#ferr').textContent = e.message; } finally { if ($('#fsave')) $('#fsave').disabled = false; }
+}
+function histHtml(r){
+  const show = (k, v) => k === 'd' ? drv(v).name : k === 'date' || k === 'from' || k === 'to' ? fd(v) || '–' : k === 'wd' ? WD[v] : v === '' ? '–' : v === true ? 'ja' : v === false ? 'nein' : v;
+  return (r?.h || []).slice().reverse().map(h => `<div style="padding:4px 0">${fts(h.at)} · <b>${esc(h.k)}</b> ${esc(h.a)} <small>(${esc(h.p)})</small>${(h.c || []).filter(c => FIELD[c[0]]).map(c => `<br><small>${FIELD[c[0]]}: ${esc(show(c[0], c[1]))} → ${esc(show(c[0], c[2]))}</small>`).join('')}</div>`).join('');
+}
+function entryDlg(id){
+  const r = recs.get(id), x = r?.d; if (!x) return; const closed = I().closed.get(id), cut = I().cut.find(c => c.id === closed);
+  const ro = closed ? 'disabled' : '';
+  dlg({ title: closed ? 'Fahrt ansehen' : 'Fahrt bearbeiten', ok: closed ? '' : 'Speichern', cancel: closed ? 'Schließen' : 'Abbrechen',
+    extra: closed ? '' : '<button type="button" class="btn red" data-del>Löschen</button>',
+    body: `${closed ? `<div class="note i">🔒 Abgerechnet im Monat ${esc(mLabel(cut.label))}. Änderungen sind nicht mehr möglich.</div>` : ''}<div class="form">
+      ${fld('Fahrer', sel('d', drvOpts(x.d), x.d, ro), 'full')}${fld('Datum', inp('date', x.date, 'type="date" ' + ro))}${fld('Start', inp('s', x.s, 'type="time" ' + ro))}${fld('Ende', inp('e', x.e, 'type="time" ' + ro))}
+      ${fld('Korrektur (Min.)', inp('korr', x.korr || '', 'inputmode="numeric" placeholder="z. B. 60 oder -15" ' + ro))}${fld('Stopps', inp('stops', x.stops || '', 'inputmode="numeric" ' + ro))}${fld('Notiz', inp('note', x.note, ro), 'full')}
+      ${closed ? '' : kzField()}</div><details><summary>Verlauf</summary>${histHtml(r)}</details>`,
+    init: d => d.querySelector('[data-del]')?.addEventListener('click', () => d.exec(async () => { const kz = needKz(d.val('kz')); if (!await ask('Fahrt löschen?', `<p>${esc(drv(x.d).name)}, ${fdw(x.date)}, ${x.s}–${x.e}</p><p class="mut">Der Chef kann sie im Protokoll wiederherstellen.</p>`, 'Löschen')) return false; await save(() => { guardOpen(id); return [rm(id, kz)]; }); toast('Fahrt gelöscht'); })),
+    run: async d => { const n = checkEntry(Object.fromEntries(['d', 'date', 's', 'e', 'korr', 'stops', 'note', 'kz'].map(k => [k, d.val(k)]))); const who = n.kz; if (!await confirmEntry(n, id)) return false;
+      await save(() => { guardOpen(id); if (recs.get(id).v !== r.v) throw new UserErr('Diese Fahrt wurde gerade an einem anderen PC geändert. Bitte das Fenster schließen und neu öffnen.'); return [mk(id, 'entry', { ...n, kz: x.kz }, who)]; }); toast('✓ Geändert'); } });
+}
+
+/* ---------- Fahrer ---------- */
+function driverDlg(id, kind = 'ersatz', then){
+  const x = id ? recs.get(id).d : { name: '', kind, phone: '', note: '', color: COLORS.find(c => !I().driver.some(d => d.color === c)) || COLORS[I().driver.length % 8] };
+  dlg({ title: id ? 'Fahrer bearbeiten' : kind === 'ersatz' ? 'Ersatzfahrer anlegen' : 'Fahrer anlegen', body: `<div class="form">${fld('Name', inp('name', x.name, 'maxlength="60"'), 'full')}
+    ${fld('Art', sel('kind', [['stamm', 'Stammfahrer'], ['ersatz', 'Ersatzfahrer / Aushilfe']], x.kind))}${fld('Telefon (freiwillig)', inp('phone', x.phone, 'maxlength="40"'))}${fld('Farbe', inp('color', x.color, 'type="color"'))}
+    ${id ? `<label class="chk full"><input type="checkbox" name="off" ${x.off ? 'checked' : ''}> Fährt nicht mehr (ausblenden, alte Fahrten bleiben erhalten)</label>` : ''}${kzField()}</div>
+    ${id ? `<details><summary>Verlauf</summary>${histHtml(recs.get(id))}</details>` : chef ? '' : '<p class="mut">Die Fahrten können sofort eingetragen werden. Den Stundenlohn ergänzt später der Chef.</p>'}`,
+    run: async d => { const name = d.val('name'), kz = needKz(d.val('kz')); if (!name) throw new UserErr('Bitte einen Namen eintragen.');
+      const nid = id || 'd-' + uid(); await save(() => { if (I().driver.some(o => o.id !== id && o.name.toLowerCase() === name.toLowerCase())) throw new UserErr('Es gibt schon einen Fahrer mit diesem Namen.'); return [mk(nid, 'driver', { ...(recs.get(nid)?.d || {}), name, kind: d.val('kind'), phone: d.val('phone'), color: d.val('color'), off: id ? d.val('off') : false, no: x.no ?? Date.now() }, kz)]; });
+      then?.(nid); render(); toast('✓ ' + name + ' gespeichert'); } });
+}
+function wageDlg(id){
+  if (!chef) return; const w = wageOf(id), h = [...(w?.hist || [])].sort((a, b) => b.from.localeCompare(a.from)), first = !h.length;
+  dlg({ title: 'Lohn: ' + esc(drv(id).name), body: `${h.length ? `<table><thead><tr><th>Gültig ab</th><th class="num">Stundenlohn</th><th></th></tr></thead><tbody>${h.map(x => `<tr><td>${x.from === '2000-01-01' ? 'von Anfang an' : fd(x.from)}</td><td class="num">${eur(x.ct)}</td><td class="num"><button type="button" class="lnk" data-dw="${x.from}">entfernen</button></td></tr>`).join('')}</tbody></table><h3 style="margin:14px 0 8px">Neuer Stundenlohn</h3>` : ''}
+    <div class="form">${fld('Stundenlohn in €', inp('ct', '', 'inputmode="decimal" placeholder="z. B. 14,60"'))}${fld('Gültig ab' + (first ? ' (leer = von Anfang an)' : ''), inp('from', first ? '' : today(), 'type="date"'))}
+    ${fld('Abzug in % (Minijob-Rentenbeitrag)', inp('ded', nf(dedOf(id) / 100, 2).replace(/,?0+$/, ''), 'inputmode="decimal"'))}</div><p class="mut">Der Lohn gilt für alle offenen Fahrten ab diesem Datum. Fertige Abrechnungen ändern sich nicht. Ohne Abzug: 0 eintragen.</p>`,
+    init: d => d.querySelectorAll('[data-dw]').forEach(b => b.onclick = () => d.exec(async () => { await save(async () => [await mkx('w-' + id, 'wage', { ...wageOf(id), hist: wageOf(id).hist.filter(x => x.from !== b.dataset.dw) })]); toast('Entfernt'); })),
+    run: async d => { const ded = Math.round(parseNum(d.val('ded')) * 100), c = d.val('ct'); if (!(ded >= 0 && ded <= 10000)) throw new UserErr('Der Abzug muss zwischen 0 und 100 % liegen.');
+      let ct = null, from = d.val('from') || '2000-01-01'; if (c) { ct = parseCents(c); if (!(ct > 0 && ct <= 20000)) throw new UserErr('Bitte einen gültigen Stundenlohn eintragen, z. B. 14,60.'); if (!isDate(from)) throw new UserErr('Bitte ein gültiges Datum eintragen.'); } else if (first) throw new UserErr('Bitte einen Stundenlohn eintragen.');
+      if (ct && ct < limOf(from > '2000-01-01' ? from : today())[0] && !await ask('Unter Mindestlohn', `<p>${eur(ct)} liegen unter dem gesetzlichen Mindestlohn (${eur(limOf(from > '2000-01-01' ? from : today())[0])}). Trotzdem speichern?</p>`, 'Trotzdem speichern')) return false;
+      await save(async () => { const o = wageOf(id); return [await mkx('w-' + id, 'wage', { d: id, ded, hist: [...(o?.hist || []).filter(x => !ct || x.from !== from), ...(ct ? [{ from, ct }] : [])] })]; }); toast('✓ Lohn gespeichert'); } });
+}
+function adjDlg(id){
+  const x = id ? I().adj.find(a => a.id === id) : { d: '', date: today(), k: 'vor', ct: '', note: '' };
+  dlg({ title: id ? 'Buchung bearbeiten' : 'Vorschuss, Zulage oder Auslagen buchen', extra: id ? '<button type="button" class="btn red" data-del>Löschen</button>' : '',
+    body: `<div class="form">${fld('Fahrer', sel('d', [['', 'Bitte wählen'], ...drvOpts(x.d, true)], x.d), 'full')}${fld('Art', sel('k', Object.entries(ADJ).map(([k, v]) => [k, v[0]]), x.k), 'full')}${fld('Betrag in €', inp('ct', x.ct ? nf(x.ct / 100) : '', 'inputmode="decimal"'))}${fld('Datum', inp('date', x.date, 'type="date"'))}${fld('Notiz', inp('note', x.note), 'full')}</div>`,
+    init: d => d.querySelector('[data-del]')?.addEventListener('click', () => d.exec(async () => { await save(async () => { if (I().adjClosed.has(id)) throw new UserErr('Diese Buchung ist schon abgerechnet.'); return [{ ...await mkx(id, 'adj', { ...x, id: undefined }, 'gelöscht'), del: true }]; }); toast('Buchung gelöscht'); })),
+    run: async d => { const ct = parseCents(d.val('ct')); if (!d.val('d')) throw new UserErr('Bitte einen Fahrer auswählen.'); if (!(ct > 0 && ct < 1e7)) throw new UserErr('Bitte einen Betrag über 0 € eintragen.'); if (!isDate(d.val('date'))) throw new UserErr('Bitte ein gültiges Datum eintragen.');
+      const nid = id || 'a-' + uid(); await save(async () => { if (I().adjClosed.has(nid)) throw new UserErr('Diese Buchung ist schon abgerechnet.'); return [await mkx(nid, 'adj', { d: d.val('d'), k: d.val('k'), ct, date: d.val('date'), note: d.val('note') })]; }); toast('✓ Buchung gespeichert'); } });
+}
+
+/* ---------- Cut: Monat abschließen ---------- */
+const sig = rows => JSON.stringify(rows);
+function defLabel(upTo){ let l = upTo.slice(0, 7); const u = I().cut.map(c => c.label); while (u.includes(l)) l = nextYm(l); return l; }
+function cutDlg(){
+  if (!chef) return; let rows = [], shown = '';
+  const paint = d => { const u = d.val('upTo'), box = d.querySelector('#cprev'); if (!isDate(u)) { box.innerHTML = ''; rows = []; return; }
+    rows = payroll(u); shown = sig(rows); const mi = missing(u), rest = openEntries().filter(e => e.date > u).length;
+    box.innerHTML = `${notes(payWarn(rows, u))}${mi.length ? `<div class="note w"><b>Fehlen noch Zeiten?</b> Laut Dienstplan ohne Eintrag: ${mi.map(m => `${fdw(m.date)} ${esc(drv(m.d).name)}`).join(', ')}.</div>` : ''}${rows.length ? payTable(rows) : '<div class="note i">Bis zu diesem Tag gibt es keine offenen Fahrten.</div>'}${rest ? `<p class="mut">${rest} Fahrt(en) nach dem ${fd(u)} bleiben für den nächsten Monat offen.</p>` : ''}`; };
+  dlg({ title: '✂ Cut setzen – Monat abschließen', wide: true, ok: 'Cut jetzt setzen', cls: 'gold', body: `<p>Alle offenen Fahrten bis zum Stichtag werden abgerechnet und gesperrt. Was danach eingetragen wird, zählt automatisch zum nächsten Monat.</p>
+    <div class="form" style="margin-bottom:12px">${fld('Fahrten bis einschließlich', inp('upTo', today(), `type="date" max="${today()}"`))}${fld('Abrechnungsmonat', inp('label', defLabel(today()), 'type="month"'))}${fld('Notiz (nur für den Chef)', inp('note'))}</div><div id="cprev"></div>`,
+    init: d => { paint(d); d.querySelector('[name=upTo]').addEventListener('change', () => { if (isDate(d.val('upTo'))) d.querySelector('[name=label]').value = defLabel(d.val('upTo')); paint(d); }); },
+    run: async d => { const upTo = d.val('upTo'), label = d.val('label'), note = d.val('note');
+      if (!isDate(upTo) || upTo > today()) throw new UserErr('Der Stichtag darf nicht in der Zukunft liegen.'); if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(label)) throw new UserErr('Bitte den Abrechnungsmonat wählen.');
+      let cid; try { cid = await makeCut({ upTo, label, note, expect: shown }); } catch (e) { paint(d); throw e; }
+      paySub = 'cuts'; cutOpen = cid; tab = 'pay'; render(); toast('✓ Cut gesetzt: ' + mLabel(label)); } });
+}
+async function makeCut({ upTo, label, note = '', expect, at = Date.now() }){
+  const id = 'c-' + uid();
+  await save(async () => {
+    const rows = payroll(upTo); if (expect && sig(rows) !== expect) throw new UserErr('Inzwischen wurden an einem anderen PC Daten geändert. Die Übersicht ist jetzt aktuell – bitte kurz prüfen und noch einmal bestätigen.');
+    if (!rows.length) throw new UserErr('Es gibt keine offenen Fahrten bis zu diesem Tag.');
+    if (rows.some(r => r.noRate)) throw new UserErr('Bitte zuerst für alle Fahrer einen Stundenlohn eintragen.');
+    if (I().cut.some(c => c.label === label)) throw new UserErr(`Für ${mLabel(label)} gibt es schon eine Abrechnung.`);
+    const prev = I().cut.filter(c => c.at < at).pop(), ds = rows.flatMap(r => r.es.map(e => e.date)).sort();
+    let from = prev ? addDays(prev.upTo, 1) : ds[0] || upTo; if (prev && ds[0] > addDays(prev.upTo, 45)) from = ds[0]; // lange Pause: erst ab der ersten Fahrt zählen
+    return [{ ...mk(id, 'cut', { label, upTo, from, at, ids: rows.flatMap(r => r.es.map(e => e.id)) }, 'Chef', 'Cut gesetzt'), e: await enc(id, { rows, note }) }];
+  }); return id;
+}
+async function undoCut(id){
+  const c = I().cut.find(x => x.id === id); if (!c || lastCut().id !== id) return;
+  dlg({ title: 'Cut rückgängig machen?', body: `<p>Die Abrechnung <b>${esc(mLabel(c.label))}</b> wird aufgehoben. Alle ${c.ids.length} Fahrten sind dann wieder offen und änderbar.</p><div class="note w">Nur sinnvoll, wenn die Zahlen noch nicht beim Steuerberater sind.</div>`, ok: 'Rückgängig machen', run: async () => {
+    await save(() => { if (lastCut()?.id !== id) throw new UserErr('Es kann nur der letzte Cut aufgehoben werden.'); return [rm(id, 'Chef'), ...I().pay.filter(p => p.cut === id).map(p => ({ id: p.id, t: 'x', e: recs.get(p.id).e, del: true }))]; }); cutOpen = null; render(); toast('Cut aufgehoben'); } });
+}
+const PAYST = { offen: 'Offen', ueber: 'Überwiesen', bar: 'Bar gegeben' };
+const payState = (cut, d) => I().pay.find(p => p.cut === cut && p.d === d) || { st: 'offen' };
+
+/* ---------- Ansichten ---------- */
+let tab = 'time', perSel = 'open', drvSel = '', paySub = 'now', cutOpen = null, yearSel = '', weekOff = 0, logQ = '';
+const stat = { range: '180', d: '' };
+const TABS = () => [['time', 'Zeiten'], ['plan', 'Dienstplan'], ['drivers', 'Fahrer'], ...(chef || cfg().statStaff ? [['stat', 'Statistik']] : []), ...(chef ? [['pay', 'Gehälter'], ['log', 'Protokoll']] : []), ['set', 'Einstellungen'], ['help', 'Hilfe']];
+const mark = m => m > cfg().long ? '<span class="tag o" title="länger als üblich">▲ lang</span>' : m < cfg().short ? '<span class="tag b" title="kürzer als üblich">▼ kurz</span>' : '';
+
+function vTime(){
+  const ds = I().driver.filter(d => !d.off), dr = draft, lc = lastCut(), mi = missing();
+  const cuts = [...I().cut].reverse(), per = perSel === 'open' || perSel === 'all' ? perSel : cuts.some(c => c.id === perSel) ? perSel : (perSel = 'open');
+  const list = I().entry.filter(e => per === 'all' || (per === 'open' ? !I().closed.has(e.id) : I().closed.get(e.id) === per)).filter(e => !drvSel || e.d === drvSel);
+  const show = I().driver.filter(d => list.some(e => e.d === d.id) || (per === 'open' && !d.off && d.kind === 'stamm' && (!drvSel || drvSel === d.id)));
+  return `<section class="card"><h2>Fahrt eintragen</h2>${ds.length ? '' : '<div class="note i">Noch keine Fahrer angelegt. Mit „+ Ersatzfahrer“ oder im Reiter „Fahrer“ geht es los.</div>'}
+    <div class="chips" style="margin:12px 0">${ds.map(d => `<button class="chip ${dr.d === d.id ? 'on' : ''}" data-a="pick" data-id="${esc(d.id)}" aria-pressed="${dr.d === d.id}">${sw(d)}${esc(d.name)}</button>`).join('')}<button class="chip add" data-a="newErsatz">＋ Ersatzfahrer</button></div>
+    <form id="ef" autocomplete="off" novalidate><div class="form">${fld('Datum', `<input id="f-date" data-f="date" type="date" max="${today()}" value="${esc(dr.date)}">`)}${fld('Start', `<input id="f-s" data-f="s" type="time" value="${esc(dr.s)}">`)}${fld('Ende', `<input id="f-e" data-f="e" type="time" value="${esc(dr.e)}">`)}
+      ${fld('Stopps (falls bekannt)', `<input id="f-stops" data-f="stops" inputmode="numeric" value="${esc(dr.stops)}">`)}${fld('Korrektur in Min. (+/−)', `<input id="f-korr" data-f="korr" placeholder="z. B. 60 oder -15" value="${esc(dr.korr)}">`)}${fld('Notiz', `<input id="f-note" data-f="note" maxlength="300" value="${esc(dr.note)}">`)}</div>
+    <div class="row" style="margin-top:12px;align-items:flex-end">${fld('Dein Kürzel (Pflicht)', `<input id="f-kz" data-f="kz" maxlength="8" style="width:130px" value="${esc(dr.kz)}">`)}<div class="chips" style="padding-bottom:6px">${knownKz().map(k => `<button type="button" class="kchip" data-kz="${esc(k)}" title="${esc(cfg().kz.find(x => x.k === k)?.n || '')}">${esc(k)}</button>`).join('')}</div><span class="sp"></span><b id="fdur"></b><button class="btn pri" id="fsave">Speichern</button></div></form>
+    <p class="mut" id="freg"></p><div class="derr" id="ferr" role="alert"></div></section>
+  ${mi.length ? `<div class="note w"><b>Hier fehlt noch eine Zeit:</b><div class="chips" style="margin-top:8px">${mi.slice(-12).map(m => `<span class="kchip" style="cursor:default">${fdw(m.date)} · <b>${esc(drv(m.d).name)}</b> <button class="lnk" data-a="fillMissing" data-id="${esc(m.d)}" data-date="${m.date}">eintragen</button> · <button class="lnk" data-a="excAus" data-id="${esc(m.d)}" data-date="${m.date}" data-slot="${esc(m.slot || '')}">nicht gefahren</button></span>`).join('')}</div></div>` : ''}
+  <div class="row between" style="margin:20px 0 12px"><h2>${per === 'open' ? 'Laufender Monat' : per === 'all' ? 'Alle Fahrten' : esc(mLabel(cuts.find(c => c.id === per).label))} <small>${per === 'open' ? (lc ? 'seit dem letzten Cut (' + fd(lc.upTo) + ')' : '') : ''}</small></h2>
+    <div class="row">${sel('per', [['open', 'Laufender Monat'], ...cuts.map(c => [c.id, mLabel(c.label)]), ['all', 'Alle Fahrten']], per, 'data-ch="per" aria-label="Zeitraum"')}${sel('ds', [['', 'Alle Fahrer'], ...drvOpts('', true)], drvSel, 'data-ch="drv" aria-label="Fahrer"')}</div></div>
+  <div class="cards">${show.map(d => { const l = list.filter(e => e.d === d.id); return `<section class="card"><div class="row between"><h3 class="row">${sw(d)}${esc(d.name)}${d.kind === 'ersatz' ? ' <span class="tag y">Ersatz</span>' : ''}</h3><b>${hrs(sum(l, mins))}</b></div>
+    ${l.length ? `<div class="scroll"><table><thead><tr><th>Tag</th><th>Start</th><th>Ende</th><th class="num">Stunden</th><th>Kürzel</th><th></th></tr></thead><tbody>${l.map(e => `<tr class="click" tabindex="0" data-a="entry" data-id="${esc(e.id)}"><td>${fdw(e.date)}</td><td>${e.s}</td><td>${e.e}</td><td class="num">${nf(mins(e) / 60)}</td><td>${esc(e.kz)}</td><td>${mark(mins(e))} ${e.korr ? `<span class="tag" title="Korrektur">${e.korr > 0 ? '+' : ''}${e.korr} Min</span>` : ''} ${per === 'open' && lc && e.date <= lc.upTo ? '<span class="tag y" title="Fahrt aus einem schon abgerechneten Zeitraum">Nachtrag</span>' : ''} ${e.note ? `<small>${esc(e.note)}</small>` : ''}</td></tr>`).join('')}</tbody></table></div>` : '<p class="mut">Noch keine Fahrten.</p>'}</section>`; }).join('') || '<p class="mut">Keine Fahrten in diesem Zeitraum.</p>'}</div>`;
+}
+function durHint(){ const e = $('#fdur'); if (!e) return; const k = draft.korr === '' ? 0 : parseNum(draft.korr); const m = isTime(draft.s) && isTime(draft.e) ? toM(draft.e) - toM(draft.s) + (k || 0) : 0; e.innerHTML = m > 0 ? `${hm(m)} <small>(${hrs(m)})</small> ${mark(m)}` : '';
+  const reg = draft.d && isDate(draft.date) ? toursOn(draft.date).find(t => t.d === draft.d && !t.off) : null; $('#freg').textContent = reg ? `Regulär laut Dienstplan: ${reg.s || ''}${reg.e ? '–' + reg.e : ''} Uhr` : ''; }
+
+function vPlan(){
+  const t = today(), mon = addDays(t, 1 - wday(t) + weekOff * 7), W = { a: 'jede Woche', g: 'gerade KW', u: 'ungerade KW' };
+  const slots = [...I().slot].filter(s => !drv(s.d).off).sort((a, b) => a.wd - b.wd || (a.s || '').localeCompare(b.s || ''));
+  return `<section class="card"><div class="row between"><h2>KW ${isoWeek(mon)} <small>${fd(mon)} – ${fd(addDays(mon, 6))}</small></h2><div class="row"><button class="btn" data-a="wk" data-n="-1" aria-label="Vorige Woche">‹</button><button class="btn" data-a="wk" data-n="0">Heute</button><button class="btn" data-a="wk" data-n="1" aria-label="Nächste Woche">›</button><button class="btn pri" data-a="excNew">Änderung eintragen</button></div></div>
+    <div class="week" style="margin-top:14px">${[0,1,2,3,4,5,6].map(i => { const d = addDays(mon, i), h = holiday(d); return `<div class="day ${d === t ? 't' : ''} ${h ? 'hol' : ''}"><h4><span>${WD[i + 1]}</span><span>${d.slice(8)}.${d.slice(5, 7)}.</span></h4>${h ? `<small>${h}</small>` : ''}${toursOn(d).map(x => `<button class="tour ${x.off ? 'aus' : ''}" style="border-left-color:${esc(drv(x.d).color)}" ${x.exc ? `data-a="excEdit" data-id="${esc(x.exc.id)}"` : `data-a="excAus" data-id="${esc(x.d)}" data-date="${d}" data-slot="${esc(x.slot)}"`}><b>${esc(drv(x.d).name)}</b><br>${esc(x.s || '')}${x.e ? '–' + esc(x.e) : ''}${x.why ? `<br><small>${x.why}${x.exc?.note ? ': ' + esc(x.exc.note) : ''}</small>` : ''}</button>`).join('') || (h ? '' : '<small>–</small>')}</div>`; }).join('')}</div>
+    <p class="mut">Fährt jemand einmal nicht? Einfach auf die Fahrt klicken – dort lässt sich auch gleich die Vertretung eintragen.</p></section>
+  <section class="card"><div class="row between"><h2>Reguläre Fahrtage</h2>${chef ? '<button class="btn pri" data-a="slot">＋ Fahrtag</button>' : ''}</div>
+    ${slots.length ? `<div class="scroll"><table><thead><tr><th>Tag</th><th>Fahrer</th><th>Uhrzeit</th><th>Rhythmus</th><th>Gültig</th></tr></thead><tbody>${slots.map(s => `<tr ${chef ? `class="click" tabindex="0" data-a="slot" data-id="${esc(s.id)}"` : ''}><td><b>${WD[s.wd]}</b></td><td>${sw(drv(s.d))} ${esc(drv(s.d).name)}</td><td>${esc(s.s)}${s.e ? '–' + esc(s.e) : ''} Uhr</td><td>${W[s.weeks] || W.a}</td><td>ab ${fd(s.from)}${s.to ? ' bis ' + fd(s.to) : ''}</td></tr>`).join('')}</tbody></table></div>` : `<p class="mut">Noch keine regulären Fahrtage. ${chef ? '' : 'Die festen Fahrtage legt der Chef an.'}</p>`}</section>`;
+}
+function slotDlg(id){
+  if (!chef) return; const x = id ? recs.get(id).d : { d: '', wd: 1, s: '16:30', e: '', weeks: 'a', from: today(), to: '' };
+  dlg({ title: id ? 'Fahrtag bearbeiten' : 'Regulärer Fahrtag', extra: id ? '<button type="button" class="btn red" data-del>Löschen</button>' : '', body: `<div class="form">${fld('Fahrer', sel('d', [['', 'Bitte wählen'], ...drvOpts(x.d)], x.d), 'full')}${fld('Wochentag', sel('wd', WD.slice(1).map((w, i) => [i + 1, w]), x.wd))}${fld('Beginn', inp('s', x.s, 'type="time"'))}${fld('Ende (ungefähr, freiwillig)', inp('e', x.e, 'type="time"'))}${fld('Rhythmus', sel('weeks', [['a', 'jede Woche'], ['g', 'nur gerade Wochen'], ['u', 'nur ungerade Wochen']], x.weeks))}${fld('Gültig ab', inp('from', x.from, 'type="date"'))}${fld('Gültig bis (freiwillig)', inp('to', x.to, 'type="date"'))}</div><p class="mut">Ändert sich ein Fahrtag dauerhaft: beim alten „Gültig bis“ setzen und einen neuen anlegen.</p>`,
+    init: d => d.querySelector('[data-del]')?.addEventListener('click', () => d.exec(async () => { await save(() => [rm(id, 'Chef')]); toast('Fahrtag gelöscht'); })),
+    run: async d => { const r = { d: d.val('d'), wd: +d.val('wd'), s: d.val('s'), e: d.val('e'), weeks: d.val('weeks'), from: d.val('from'), to: d.val('to') }; if (!r.d) throw new UserErr('Bitte einen Fahrer auswählen.'); if (!isTime(r.s)) throw new UserErr('Bitte den Beginn eintragen.'); if (r.e && toM(r.e) <= toM(r.s)) throw new UserErr('Das Ende muss nach dem Beginn liegen.'); if (!isDate(r.from)) throw new UserErr('Bitte „Gültig ab“ eintragen.'); if (r.to && r.to < r.from) throw new UserErr('„Gültig bis“ liegt vor „Gültig ab“.');
+      await save(() => [mk(id || 's-' + uid(), 'slot', r, 'Chef')]); toast('✓ Fahrtag gespeichert'); } });
+}
+function ausDlg(did, date, slot){ // Fahrer fällt an einem Tag aus, optional mit Vertretung
+  const s = slot ? recs.get(slot)?.d : null;
+  dlg({ title: 'Fahrt fällt aus', body: `<p><b>${esc(drv(did).name)}</b> fährt am <b>${fdw(date)}</b> nicht.</p><div class="form">${fld('Vertretung durch (freiwillig)', sel('v', [['', 'Keine Vertretung'], ...drvOpts('').filter(o => o[0] !== did)], ''), 'full')}${fld('Uhrzeit der Vertretung', inp('s', s?.s || '', 'type="time"'))}${fld('Notiz', inp('note', '', 'placeholder="z. B. Urlaub"'))}${kzField()}</div><p class="mut">Neuer Ersatzfahrer? Zuerst im Reiter „Zeiten“ mit „＋ Ersatzfahrer“ anlegen.</p>`,
+    run: async d => { const kz = needKz(d.val('kz')), v = d.val('v'), out = [mk('x-' + uid(), 'exc', { date, d: did, k: 'aus', slot: slot || '', note: d.val('note'), kz }, kz)]; if (v) { if (!isTime(d.val('s'))) throw new UserErr('Bitte die Uhrzeit der Vertretung eintragen.'); out.push(mk('x-' + uid(), 'exc', { date, d: v, k: 'extra', s: d.val('s'), e: '', note: 'für ' + drv(did).name, kz }, kz)); }
+      await save(() => { if (I().exc.some(x => x.date === date && x.d === did && x.k === 'aus' && (x.slot || '') === (slot || ''))) throw new UserErr('Das ist schon eingetragen.'); return out; }); toast('✓ Eingetragen'); } });
+}
+function extraDlg(){
+  dlg({ title: 'Änderung im Dienstplan', body: `<div class="form">${fld('Was?', sel('k', [['extra', 'Zusätzliche Fahrt'], ['aus', 'Fährt an diesem Tag nicht']], 'extra'))}${fld('Fahrer', sel('d', [['', 'Bitte wählen'], ...drvOpts('')], ''))}${fld('Datum', inp('date', today(), 'type="date"'))}${fld('Uhrzeit', inp('s', '16:30', 'type="time"'))}${fld('Notiz', inp('note'), 'full')}${kzField()}</div>`,
+    run: async d => { const kz = needKz(d.val('kz')), k = d.val('k'); if (!d.val('d')) throw new UserErr('Bitte einen Fahrer auswählen.'); if (!isDate(d.val('date'))) throw new UserErr('Bitte ein Datum eintragen.'); if (k === 'extra' && !isTime(d.val('s'))) throw new UserErr('Bitte eine Uhrzeit eintragen.');
+      if (k === 'aus' && !toursOn(d.val('date')).some(t => t.d === d.val('d') && t.slot && !t.off)) throw new UserErr('An diesem Tag ist für diesen Fahrer keine Fahrt geplant.');
+      await save(() => [mk('x-' + uid(), 'exc', { date: d.val('date'), d: d.val('d'), k, s: k === 'extra' ? d.val('s') : '', e: '', slot: '', note: d.val('note'), kz }, kz)]); toast('✓ Eingetragen'); } });
+}
+function excEdit(id){ const x = recs.get(id)?.d; if (!x) return;
+  dlg({ title: x.k === 'aus' ? 'Fahrt fällt aus' : 'Zusätzliche Fahrt', ok: 'Änderung zurücknehmen', cancel: 'Schließen', cls: 'red', body: `<p><b>${esc(drv(x.d).name)}</b>, ${fdw(x.date)}${x.s ? ', ' + esc(x.s) + ' Uhr' : ''}</p>${x.note ? `<p>${esc(x.note)}</p>` : ''}<p class="mut">Eingetragen von ${esc(x.kz)}</p>${kzField()}`, run: async d => { const kz = needKz(d.val('kz')); await save(() => [rm(id, kz)]); toast('Zurückgenommen'); } }); }
+
+function vDrivers(){
+  const days = id => I().slot.filter(s => s.d === id && !(s.to && s.to < today())).sort((a, b) => a.wd - b.wd).map(s => WD[s.wd].slice(0, 2) + ' ' + s.s).join(', ');
+  const row = d => { const l = I().entry.filter(e => e.d === d.id), r = chef ? rateOn(d.id, today()) : 0;
+    return `<tr><td>${sw(d)} <b>${esc(d.name)}</b></td><td>${d.kind === 'ersatz' ? '<span class="tag y">Ersatz</span>' : '<span class="tag">Stamm</span>'}</td><td>${esc(d.phone || '–')}</td><td>${esc(days(d.id) || '–')}</td><td class="num">${l.length}</td><td>${l.length ? fd(l[l.length - 1].date) : '–'}</td>${chef ? `<td class="num">${r == null ? '<span class="tag r">fehlt</span>' : eur(r) + (!wageOf(d.id)?.hist?.length ? ' <small>(Standard)</small>' : '')}</td><td class="num">${nf(dedOf(d.id) / 100, 1)} %</td>` : ''}<td class="num">${chef ? `<button class="btn sm" data-a="wage" data-id="${esc(d.id)}">Lohn</button> ` : ''}<button class="btn sm" data-a="driver" data-id="${esc(d.id)}">Bearbeiten</button></td></tr>`; };
+  const tbl = l => `<div class="scroll"><table><thead><tr><th>Name</th><th>Art</th><th>Telefon</th><th>Fahrtage</th><th class="num">Fahrten</th><th>Letzte Fahrt</th>${chef ? '<th class="num">Stundenlohn</th><th class="num">Abzug</th>' : ''}<th></th></tr></thead><tbody>${l.map(row).join('')}</tbody></table></div>`;
+  const a = I().driver.filter(d => !d.off), o = I().driver.filter(d => d.off);
+  return `<section class="card"><div class="row between" style="margin-bottom:8px"><h2>Fahrer</h2><div class="row"><button class="btn" data-a="driverNew" data-k="ersatz">＋ Ersatzfahrer</button><button class="btn pri" data-a="driverNew" data-k="stamm">＋ Stammfahrer</button></div></div>${chef ? notes(wageOutlook()) : ''}${a.length ? tbl(a) : '<p class="mut">Noch keine Fahrer angelegt.</p>'}${o.length ? `<details><summary>Ehemalige (${o.length})</summary>${tbl(o)}</details>` : ''}</section>`;
+}
+
+/* ---------- Gehälter ---------- */
+function payTable(rows, cut){
+  const t = tot(rows), hasP = t.plus > 0, hasA = t.ausl > 0, hasV = t.vor > 0;
+  return `<div class="scroll"><table><thead><tr><th>Fahrer</th><th class="num">Fahrten</th><th class="num">Stunden</th><th class="num">Stundenlohn</th>${hasP ? '<th class="num">Zulagen</th>' : ''}<th class="num">Brutto</th><th class="num">Abzug</th><th class="num">Netto</th>${hasA ? '<th class="num">Auslagen</th>' : ''}${hasV ? '<th class="num">Vorschuss</th>' : ''}<th class="num">Auszahlung</th>${cut ? '<th>Status</th>' : ''}</tr></thead><tbody>
+  ${rows.map(r => `<tr><td>${sw(drv(r.d))} <b>${esc(r.name)}</b>${r.kind === 'ersatz' ? ' <span class="tag y">Ersatz</span>' : ''}</td><td class="num">${r.es.length}</td><td class="num">${nf(r.min / 60)}</td><td class="num">${r.noRate ? '<span class="tag r">fehlt</span>' : r.lines.map(l => eur(l.rate)).join('<br>') || '–'}</td>${hasP ? `<td class="num">${r.plus ? eur(r.plus) : '–'}</td>` : ''}<td class="num">${eur(r.gross)}</td><td class="num">−${eur(r.ded)}<br><small>${nf(r.dedP / 100, 1)} %</small></td><td class="num">${eur(r.net)}</td>${hasA ? `<td class="num">${r.ausl ? eur(r.ausl) : '–'}</td>` : ''}${hasV ? `<td class="num">${r.vor ? '−' + eur(r.vor) : '–'}</td>` : ''}<td class="num"><b>${eur(r.pay)}</b></td>${cut ? `<td>${payTag(cut, r.d)}</td>` : ''}</tr>`).join('')}</tbody>
+  <tfoot><tr><td>Summe</td><td class="num">${t.n}</td><td class="num">${nf(t.min / 60)}</td><td></td>${hasP ? `<td class="num">${eur(t.plus)}</td>` : ''}<td class="num">${eur(t.gross)}</td><td class="num">−${eur(t.ded)}</td><td class="num">${eur(t.net)}</td>${hasA ? `<td class="num">${eur(t.ausl)}</td>` : ''}${hasV ? `<td class="num">−${eur(t.vor)}</td>` : ''}<td class="num">${eur(t.pay)}</td>${cut ? '<td></td>' : ''}</tr></tfoot></table></div>`;
+}
+const payTag = (cut, d) => { const p = payState(cut, d); return `<select data-ch="pay" data-cut="${esc(cut)}" data-d="${esc(d)}" aria-label="Zahlstatus">${Object.entries(PAYST).map(([k, v]) => `<option value="${k}" ${p.st === k ? 'selected' : ''}>${k === 'offen' ? '○' : '✓'} ${v}</option>`).join('')}</select>${p.at ? `<br><small>am ${fd(p.at)}</small>` : ''}`; };
+function payDetail(r, print){
+  return `<table><thead><tr><th>Tag</th><th>Start</th><th>Ende</th><th class="num">Stunden</th><th class="num">Stundenlohn</th><th class="num">Betrag</th><th>Kürzel</th><th>Notiz</th></tr></thead><tbody>${r.es.map(e => `<tr><td>${fdw(e.date)}</td><td>${e.s}</td><td>${e.e}</td><td class="num">${nf(e.min / 60)}</td><td class="num">${e.rate == null ? '–' : eur(e.rate)}</td><td class="num">${e.rate == null ? '–' : eur(e.min * e.rate / 60)}</td><td>${esc(e.kz)}</td><td>${e.korr ? `${e.korr > 0 ? '+' : ''}${e.korr} Min. ` : ''}${esc(e.note)}</td></tr>`).join('')}</tbody></table>
+  <table style="max-width:560px;margin-top:10px"><tbody>${r.lines.map(l => `<tr><td>${nf(l.min / 60)} Stunden × ${eur(l.rate)}</td><td class="num">${eur(l.sum)}</td></tr>`).join('')}${r.adj.filter(a => a.k === 'plus').map(adjLine(print)).join('')}<tr><td><b>Brutto</b></td><td class="num"><b>${eur(r.gross)}</b></td></tr><tr><td>Abzug ${nf(r.dedP / 100, 1)} %</td><td class="num">−${eur(r.ded)}</td></tr>${r.adj.length > r.adj.filter(a => a.k === 'plus').length ? `<tr><td>Netto</td><td class="num">${eur(r.net)}</td></tr>` : ''}${r.adj.filter(a => a.k !== 'plus').map(adjLine(print)).join('')}<tr><td><b>Auszahlung</b></td><td class="num"><b>${eur(r.pay)}</b></td></tr></tbody></table>`;
+}
+const adjLine = () => a => `<tr><td>${ADJ[a.k][0].split(' (')[0]}, ${fd(a.date)}${a.note ? ' – ' + esc(a.note) : ''}</td><td class="num">${ADJ[a.k][1] < 0 ? '−' : '+'}${eur(a.ct)}</td></tr>`;
+function drift(c){ // Weicht eine abgerechnete Fahrt vom heutigen Stand ab? (gleichzeitige Änderung beim Cut)
+  return (c.snap?.rows || []).flatMap(r => r.es.filter(e => { const x = recs.get(e.id); return !x || x.del || x.d.d !== r.d || x.d.date !== e.date || mins(x.d) !== e.min; }).map(e => `${r.name}, ${fdw(e.date)}`));
+}
+function vPay(){
+  if (!chef) return '';
+  const sub = `<div class="sub">${[['now', 'Laufender Monat'], ['cuts', 'Abrechnungen'], ['year', 'Jahresübersicht']].map(([k, t]) => `<button class="${paySub === k ? 'on' : ''}" data-a="paySub" data-k="${k}">${t}</button>`).join('')}</div>`;
+  if (paySub === 'cuts') return sub + (cutOpen && I().cut.find(c => c.id === cutOpen) ? vCut(I().cut.find(c => c.id === cutOpen)) : vCuts());
+  if (paySub === 'year') return sub + vYear();
+  const rows = payroll(today()), t = tot(rows), lc = lastCut(), ad = openAdj();
+  return sub + `<div class="row between" style="margin-bottom:14px"><h2>Laufender Monat <small>${lc ? 'seit dem letzten Cut (' + fd(lc.upTo) + ')' : 'noch kein Cut gesetzt'}</small></h2><div class="row"><button class="btn" data-a="adj">＋ Vorschuss / Zulage</button><button class="btn gold" data-a="cut" ${rows.length ? '' : 'disabled'}>✂ Cut setzen</button></div></div>
+  <div class="tiles"><div class="tile"><div class="v">${nf(t.min / 60)} h</div><div class="l">Stunden</div></div><div class="tile"><div class="v">${t.n}</div><div class="l">Fahrten</div></div><div class="tile"><div class="v">${eur(t.gross)}</div><div class="l">Brutto bisher</div></div><div class="tile"><div class="v">${eur(t.pay)}</div><div class="l">Auszahlung bisher</div></div></div>
+  ${notes([...payWarn(rows, today()), ...wageOutlook()])}<section class="card">${rows.length ? payTable(rows) + rows.map(r => `<details><summary>${esc(r.name)}: alle Fahrten und Rechnung</summary><div class="scroll">${payDetail(r)}</div></details>`).join('') : '<p class="mut">Seit dem letzten Cut wurde noch nichts eingetragen.</p>'}</section>
+  ${ad.length ? `<section class="card"><h3>Offene Buchungen</h3><table><tbody>${ad.sort((a, b) => a.date.localeCompare(b.date)).map(a => `<tr class="click" tabindex="0" data-a="adj" data-id="${esc(a.id)}"><td>${fd(a.date)}</td><td><b>${esc(drv(a.d).name)}</b></td><td>${ADJ[a.k][0]}</td><td>${esc(a.note)}</td><td class="num">${ADJ[a.k][1] < 0 ? '−' : '+'}${eur(a.ct)}</td></tr>`).join('')}</tbody></table></section>` : ''}`;
+}
+function vCuts(){
+  const l = [...I().cut].reverse(); if (!l.length) return '<section class="card"><p class="mut">Noch keine Abrechnung. Im laufenden Monat mit „✂ Cut setzen“ abschließen.</p></section>';
+  return `<section class="card"><div class="scroll"><table><thead><tr><th>Monat</th><th>Zeitraum</th><th>Cut gesetzt</th><th class="num">Stunden</th><th class="num">Brutto</th><th class="num">Auszahlung</th><th>Bezahlt</th></tr></thead><tbody>${l.map(c => { if (!c.snap) return `<tr><td>${esc(mLabel(c.label))}</td><td colspan="6">Nicht lesbar</td></tr>`; const t = tot(c.snap.rows), n = c.snap.rows.filter(r => payState(c.id, r.d).st !== 'offen').length, all = c.snap.rows.length; return `<tr class="click" tabindex="0" data-a="cutOpen" data-id="${esc(c.id)}"><td><b>${esc(mLabel(c.label))}</b></td><td>${fd(c.from)} – ${fd(c.upTo)}</td><td>${fts(c.at)}</td><td class="num">${nf(t.min / 60)}</td><td class="num">${eur(t.gross)}</td><td class="num"><b>${eur(t.pay)}</b></td><td><span class="tag ${n === all ? 'g' : 'o'}">${n === all ? '✓ alle' : n + ' von ' + all}</span></td></tr>`; }).join('')}</tbody></table></div></section>`;
+}
+function vCut(c){
+  if (!c.snap) return '<div class="note e">Diese Abrechnung ist nicht lesbar.</div>'; const rows = c.snap.rows, dr = drift(c), last = lastCut().id === c.id;
+  return `<div class="row between" style="margin-bottom:12px"><div><button class="lnk" data-a="cutBack">‹ Alle Abrechnungen</button><h2>${esc(mLabel(c.label))} <small>${fd(c.from)} – ${fd(c.upTo)} · Cut am ${fts(c.at)}</small></h2></div></div>
+  ${dr.length ? `<div class="note w"><b>Achtung:</b> Diese Fahrten wurden im selben Moment wie der Cut geändert und weichen jetzt ab: ${esc(dr.join('; '))}.</div>` : ''}${c.snap.note ? `<div class="note i"><b>Notiz:</b> ${esc(c.snap.note)}</div>` : ''}${notes(payWarn(rows, c.upTo))}
+  <section class="card"><h3>Für den Steuerberater</h3><div class="row" style="margin-top:10px"><button class="btn pri" data-a="cutPrint" data-id="${esc(c.id)}">🖨 Übersicht drucken / PDF</button><button class="btn" data-a="cutXlsx" data-id="${esc(c.id)}">Excel-Datei</button><button class="btn" data-a="cutCopy" data-id="${esc(c.id)}">Text kopieren</button><button class="btn" data-a="cutMail" data-id="${esc(c.id)}">E-Mail öffnen</button></div></section>
+  <section class="card">${payTable(rows, c.id)}${rows.map(r => `<details><summary>${esc(r.name)}: alle Fahrten und Rechnung</summary><div class="scroll">${payDetail(r)}</div><button class="btn sm" data-a="slip" data-id="${esc(c.id)}" data-d="${esc(r.d)}">🖨 Stundennachweis für ${esc(r.name)}</button></details>`).join('')}</section>
+  ${last ? `<button class="btn red" data-a="cutUndo" data-id="${esc(c.id)}">Diesen Cut rückgängig machen</button>` : ''}`;
+}
+const years = () => [...new Set(I().cut.map(c => c.label.slice(0, 4)))].sort().reverse();
+function yearData(y){ const cs = I().cut.filter(c => c.label.slice(0, 4) === y && c.snap).sort((a, b) => a.label.localeCompare(b.label)), ids = [...new Set(cs.flatMap(c => c.snap.rows.map(r => r.d)))]; return { cs, ids, get: (c, d) => c.snap.rows.find(r => r.d === d) }; }
+function vYear(){
+  const ys = years(); if (!ys.length) return '<section class="card"><p class="mut">Die Jahresübersicht füllt sich mit dem ersten Cut.</p></section>'; if (!ys.includes(yearSel)) yearSel = ys[0];
+  const { cs, ids, get } = yearData(yearSel), S = (d, k) => sum(cs, c => get(c, d)?.[k] || 0), nm = d => cs.map(c => get(c, d)).find(Boolean).name;
+  return `<section class="card"><div class="row between" style="margin-bottom:10px"><h2>Jahr ${yearSel}</h2><div class="row">${sel('y', ys.map(y => [y, y]), yearSel, 'data-ch="year" aria-label="Jahr"')}<button class="btn" data-a="yearXlsx">Excel-Datei</button></div></div><div class="scroll"><table><thead><tr><th>Monat</th>${ids.map(d => `<th class="num">${esc(nm(d))}</th>`).join('')}<th class="num">Gesamt</th></tr></thead><tbody>${cs.map(c => `<tr class="click" tabindex="0" data-a="cutOpen" data-id="${esc(c.id)}"><td><b>${MON[+c.label.slice(5) - 1]}</b></td>${ids.map(d => { const r = get(c, d); return `<td class="num">${r ? `${eur(r.gross)}<br><small>${nf(r.min / 60)} h · netto ${eur(r.net)}</small>` : '–'}</td>`; }).join('')}<td class="num"><b>${eur(tot(c.snap.rows).gross)}</b><br><small>${nf(tot(c.snap.rows).min / 60)} h</small></td></tr>`).join('')}</tbody>
+  <tfoot><tr><td>Jahreslohn brutto</td>${ids.map(d => `<td class="num">${eur(S(d, 'gross'))}<br><small>${nf(S(d, 'min') / 60)} h · netto ${eur(S(d, 'net'))}</small></td>`).join('')}<td class="num">${eur(sum(ids, d => S(d, 'gross')))}</td></tr></tfoot></table></div></section>`;
+}
+const cutText = c => `Fahrerlöhne ${mLabel(c.label)} (${fd(c.from)} – ${fd(c.upTo)})\n\n` + c.snap.rows.map(r => `${r.name}: ${nf(r.min / 60)} Std.${r.lines.length === 1 ? ' à ' + eur(r.lines[0].rate) : ''}, brutto ${eur(r.gross)}, abzgl. ${nf(r.dedP / 100, 1)} % = ${eur(r.net)}${r.vor ? ', davon schon ausgezahlt ' + eur(r.vor) : ''}${r.ausl ? ', zzgl. Auslagen ' + eur(r.ausl) : ''}`).join('\n') + `\n\nGesamt: ${nf(tot(c.snap.rows).min / 60)} Std., brutto ${eur(tot(c.snap.rows).gross)}`;
+function doPrint(html){ $('#print').innerHTML = html; window.print(); }
+const firm = () => cfg().firm ? `<p>${esc(cfg().firm)}</p>` : '';
+function printCut(c){ const r = c.snap.rows, t = tot(r); doPrint(`<div class="pg">${firm()}<h1>Fahrerlöhne ${esc(mLabel(c.label))}</h1><p>Zeitraum ${fd(c.from)} bis ${fd(c.upTo)}</p><table><thead><tr><th>Fahrer</th><th class="num">Fahrten</th><th class="num">Stunden</th><th class="num">Stundenlohn</th><th class="num">Brutto</th><th class="num">Abzug</th><th class="num">Netto</th><th class="num">Vorschuss</th><th class="num">Auslagen</th><th class="num">Auszahlung</th></tr></thead><tbody>${r.map(x => `<tr><td>${esc(x.name)}</td><td class="num">${x.es.length}</td><td class="num">${nf(x.min / 60)}</td><td class="num">${x.lines.map(l => eur(l.rate)).join('<br>')}</td><td class="num">${eur(x.gross)}</td><td class="num">${eur(x.ded)} (${nf(x.dedP / 100, 1)} %)</td><td class="num">${eur(x.net)}</td><td class="num">${x.vor ? '−' + eur(x.vor) : '–'}</td><td class="num">${x.ausl ? eur(x.ausl) : '–'}</td><td class="num"><b>${eur(x.pay)}</b></td></tr>`).join('')}</tbody><tfoot><tr><td>Summe</td><td class="num">${t.n}</td><td class="num">${nf(t.min / 60)}</td><td></td><td class="num">${eur(t.gross)}</td><td class="num">${eur(t.ded)}</td><td class="num">${eur(t.net)}</td><td class="num">${t.vor ? '−' + eur(t.vor) : '–'}</td><td class="num">${t.ausl ? eur(t.ausl) : '–'}</td><td class="num">${eur(t.pay)}</td></tr></tfoot></table></div>`); }
+function printSlip(c, d){ const r = c.snap.rows.find(x => x.d === d); doPrint(`<div class="pg">${firm()}<h1>Stundennachweis ${esc(r.name)}</h1><p>${esc(mLabel(c.label))}, Zeitraum ${fd(c.from)} bis ${fd(c.upTo)}</p>${payDetail(r, true)}<div class="sig"><div>Datum, Unterschrift Fahrer</div><div>Datum, Unterschrift Arbeitgeber</div></div></div>`); }
+
+/* ---------- Excel-Datei erzeugen (ohne Bibliothek) ---------- */
+const CRC = (() => { const t = []; for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return u => { let c = -1; for (const b of u) c = t[(c ^ b) & 255] ^ (c >>> 8); return (c ^ -1) >>> 0; }; })();
+function zip(files){ const parts = [], cen = []; let off = 0; for (const [n, t] of files) { const nb = te.encode(n), db = te.encode(t), crc = CRC(db), h = new DataView(new ArrayBuffer(30)); h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x800, true); h.setUint16(12, 0x21, true); h.setUint32(14, crc, true); h.setUint32(18, db.length, true); h.setUint32(22, db.length, true); h.setUint16(26, nb.length, true);
+    const c = new DataView(new ArrayBuffer(46)); c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x800, true); c.setUint16(14, 0x21, true); c.setUint32(16, crc, true); c.setUint32(20, db.length, true); c.setUint32(24, db.length, true); c.setUint16(28, nb.length, true); c.setUint32(42, off, true); parts.push(h.buffer, nb, db); cen.push(c.buffer, nb); off += 30 + nb.length + db.length; }
+  const cl = sum(cen, x => x.byteLength), e = new DataView(new ArrayBuffer(22)); e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, cl, true); e.setUint32(16, off, true); return new Blob([...parts, ...cen, e.buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }); }
+const E = c => ({ v: (c || 0) / 100, s: 2 }), H = m => ({ v: m / 60, s: 3 }), B = v => ({ v, s: 1 }), DT = iso => ({ v: (D(iso) - Date.UTC(1899, 11, 30)) / 864e5, s: 4 });
+function xlsx(sheets){
+  const xe = s => esc(String(s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '')), col = i => i < 26 ? String.fromCharCode(65 + i) : String.fromCharCode(64 + Math.floor(i / 26)) + String.fromCharCode(65 + i % 26), X = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  const cell = (c, r, i) => { if (c == null || c === '') return ''; const o = typeof c === 'object' ? c : { v: c, s: 0 }, ref = col(i) + (r + 1); return typeof o.v === 'number' ? `<c r="${ref}" s="${o.s}"><v>${o.v}</v></c>` : `<c r="${ref}" s="${o.s}" t="inlineStr"><is><t xml:space="preserve">${xe(o.v)}</t></is></c>`; };
+  const NS = 'http://schemas.openxmlformats.org/', M = NS + 'spreadsheetml/2006/main', R = NS + 'officeDocument/2006/relationships';
+  return zip([['[Content_Types].xml', `${X}<Types xmlns="${NS}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>`],
+    ['_rels/.rels', `${X}<Relationships xmlns="${NS}package/2006/relationships"><Relationship Id="rId1" Type="${R}/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+    ['xl/workbook.xml', `${X}<workbook xmlns="${M}" xmlns:r="${R}"><sheets>${sheets.map((s, i) => `<sheet name="${xe(s.name.replace(/[\\/?*[\]:]/g, ' ').slice(0, 31))}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('')}</sheets></workbook>`],
+    ['xl/_rels/workbook.xml.rels', `${X}<Relationships xmlns="${NS}package/2006/relationships">${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="${R}/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('')}<Relationship Id="rIdS" Type="${R}/styles" Target="styles.xml"/></Relationships>`],
+    ['xl/styles.xml', `${X}<styleSheet xmlns="${M}"><numFmts count="2"><numFmt numFmtId="164" formatCode="#,##0.00\\ &quot;€&quot;"/><numFmt numFmtId="165" formatCode="dd/mm/yyyy"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="5"><xf fontId="0"/><xf fontId="1" applyFont="1"/><xf numFmtId="164" fontId="0" applyNumberFormat="1"/><xf numFmtId="4" fontId="0" applyNumberFormat="1"/><xf numFmtId="165" fontId="0" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Standard" xfId="0" builtinId="0"/></cellStyles></styleSheet>`],
+    ...sheets.map((s, i) => ['xl/worksheets/sheet' + (i + 1) + '.xml', `${X}<worksheet xmlns="${M}"><cols>${(s.w || [16]).concat(Array(14).fill(14)).slice(0, 26).map((w, k) => `<col min="${k + 1}" max="${k + 1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${s.rows.map((r, y) => `<row r="${y + 1}">${r.map((c, x) => cell(c, y, x)).join('')}</row>`).join('')}</sheetData></worksheet>`])]);
+}
+function download(blob, name){ const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 20000); }
+function cutSheets(c){ const r = c.snap.rows, t = tot(r); return [{ name: 'Lohnübersicht', w: [26], rows: [[B('Fahrerlöhne ' + mLabel(c.label))], ['Zeitraum ' + fd(c.from) + ' – ' + fd(c.upTo)], [], ['Fahrer', 'Fahrten', 'Stunden', 'Stundenlohn', 'Zulagen', 'Brutto', 'Abzug %', 'Abzug', 'Netto', 'Auslagen', 'Vorschuss', 'Auszahlung'].map(B), ...r.map(x => [x.name, x.es.length, H(x.min), x.lines.length === 1 ? E(x.lines[0].rate) : x.lines.map(l => eur(l.rate)).join(' / '), E(x.plus), E(x.gross), x.dedP / 100, E(x.ded), E(x.net), E(x.ausl), E(x.vor), E(x.pay)]), [B('Summe'), t.n, H(t.min), '', E(t.plus), E(t.gross), '', E(t.ded), E(t.net), E(t.ausl), E(t.vor), E(t.pay)]] },
+  { name: 'Fahrten', w: [26], rows: [['Fahrer', 'Datum', 'Start', 'Ende', 'Korrektur Min.', 'Stunden', 'Stundenlohn', 'Kürzel', 'Notiz'].map(B), ...r.flatMap(x => x.es.map(e => [x.name, DT(e.date), e.s, e.e, e.korr || '', H(e.min), E(e.rate), e.kz, e.note]))] }]; }
+function yearSheets(y){ const { cs } = yearData(y); return [{ name: 'Jahr ' + y, w: [18, 26], rows: [['Monat', 'Fahrer', 'Stunden', 'Brutto', 'Abzug', 'Netto', 'Auslagen', 'Vorschuss', 'Auszahlung', 'Status'].map(B), ...cs.flatMap(c => c.snap.rows.map(r => [mLabel(c.label), r.name, H(r.min), E(r.gross), E(r.ded), E(r.net), E(r.ausl), E(r.vor), E(r.pay), PAYST[payState(c.id, r.d).st]]))] }]; }
+
+/* ---------- Statistik ---------- */
+const typ = e => toM(e.s) < toM(cfg().noon) ? 'm' : 'n', TYP = { m: 'Mittagstour', n: 'Nachmittagstour' };
+function statEntries(){
+  const r = stat.range, t = today(); let f = () => true;
+  if (r === 'open') f = e => !I().closed.has(e.id); else if (/^\d+$/.test(r)) { const a = addDays(t, -r); f = e => e.date >= a; } else if (r[0] === 'y') f = e => e.date.slice(0, 4) === r.slice(1); else if (r[0] === 'c') f = e => I().closed.get(e.id) === r;
+  return I().entry.filter(f).map(e => ({ ...e, m: mins(e), ty: typ(e) }));
+}
+function analyse(all, id){ // faire Bewertung: nur gleiche Tour-Art, immer gegen die ANDEREN Fahrer
+  const own = all.filter(e => e.d === id), oth = all.filter(e => e.d !== id), ms = own.map(e => e.m);
+  const o = { id, n: own.length, avg: mean(ms), med: median(ms), min: Math.min(...ms), max: Math.max(...ms), long: own.filter(e => e.m > cfg().long).length, short: own.filter(e => e.m < cfg().short).length };
+  const st = l => l.filter(e => e.stops > 0), os = st(own), ts = st(oth); if (os.length) o.perStop = sum(os, e => e.m) / sum(os, e => e.stops);
+  if (os.length >= 3 && ts.length >= 3) { o.ratio = o.perStop / (sum(ts, e => e.m) / sum(ts, e => e.stops)); o.basis = `Minuten je Stopp, ${os.length} Fahrten`; }
+  else { const q = []; for (const k of ['m', 'n']) { const x = oth.filter(e => e.ty === k).map(e => e.m); if (x.length >= 3) { const md = median(x); own.filter(e => e.ty === k).forEach(e => q.push(e.m / md)); } } if (q.length >= 3) { o.ratio = median(q); o.basis = `Dauer gleicher Touren, ${q.length} Fahrten`; } }
+  const md = {}; for (const k of ['m', 'n']) md[k] = median(own.filter(e => e.ty === k).map(e => e.m)); const rel = own.map(e => e.m / md[e.ty]); if (rel.length >= 8) { const a = mean(rel.slice(-4)), b = mean(rel.slice(0, -4)); o.trend = a / b - 1; }
+  return o;
+}
+function verdict(r){ if (r == null) return ['', 'Noch kein Vergleich möglich', 'Es braucht je mindestens 3 vergleichbare Fahrten von diesem und von anderen Fahrern.']; const p = Math.round(Math.abs(r - 1) * 100); if (r > 1.25) return ['o', '▲▲ Sehr langsam', p + ' % länger als die anderen']; if (r > 1.1) return ['o', '▲ Eher langsam', p + ' % länger als die anderen']; if (r < .75) return ['b', '▼▼ Sehr schnell', p + ' % kürzer als die anderen']; if (r < .9) return ['b', '▼ Eher schnell', p + ' % kürzer als die anderen']; return ['g', '● Normal', p ? p + ' % ' + (r > 1 ? 'länger' : 'kürzer') + ' als die anderen' : 'genau im Schnitt der anderen']; }
+function outliers(all){ const md = {}; for (const k of ['m', 'n']) { const l = all.filter(e => e.ty === k).map(e => e.m); if (l.length >= 5) md[k] = median(l); }
+  return all.map(e => { const r = md[e.ty], df = r ? e.m - r : 0; let why = ''; if (r && Math.abs(df) >= 30 && Math.abs(df) / r >= .35) why = `${hm(Math.abs(df))} ${df > 0 ? 'länger' : 'kürzer'} als üblich (${TYP[e.ty]} meist ${hm(r)})`; else if (e.m > cfg().long) why = `über der Grenze von ${hrs(cfg().long)}`; return why ? { ...e, why, up: df > 0 || e.m > cfg().long } : null; }).filter(Boolean).reverse(); }
+function chartTime(all, d, dom){ // Punktdiagramm je Fahrer, gleiche Achsen
+  const W = 1240, h = 190, L = 44, R = 118, T = 12, Bt = 26, { a, b, top } = dom, X = x => L + 8 + (D(x) - D(a)) / Math.max(864e5, D(b) - D(a)) * (W - L - R - 16), Y = m => T + (1 - m / top) * (h - T - Bt), l = all.filter(e => e.d === d.id), md = median(l.map(e => e.m)); let g = '';
+  for (let v = 0; v <= top; v += 60 * (top > 480 ? 2 : 1)) g += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#ece6dc"/><text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end">${v / 60} h</text>`;
+  const n = Math.min(8, Math.max(1, Math.round((D(b) - D(a)) / 864e5))); for (let i = 0; i <= n; i++) { const x = addDays(a, Math.round((D(b) - D(a)) / 864e5 * i / n)); g += `<text x="${X(x)}" y="${h - 6}" text-anchor="middle">${x.slice(8)}.${x.slice(5, 7)}.</text>`; }
+  const ref = [[cfg().long, 'lang ab'], [cfg().short, 'kurz bis'], [md, 'üblich']].filter(q => q[0] <= top).sort((p, q) => q[0] - p[0]); let ly = -99;
+  for (const [v, t] of ref) { const y = Math.max(Y(v) + 4, ly + 15); ly = y; g += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#6b6470" stroke-width="1.5" ${t === 'üblich' ? '' : 'stroke-dasharray="6 4"'} opacity="${t === 'üblich' ? .9 : .55}"/><text x="${W - R + 6}" y="${y}">${t} ${nf(v / 60)} h</text>`; }
+  return `<h3 class="row" style="margin-top:14px">${sw(d)}${esc(d.name)}</h3><svg viewBox="0 0 ${W} ${h}" width="100%" role="img" aria-label="Dauer der Fahrten von ${esc(d.name)}">${g}${l.map(e => `<g class="hot" data-a="entry" data-id="${esc(e.id)}" data-tip="${esc(`${fdw(e.date)}, ${e.s}–${e.e}\n${hm(e.m)} · ${TYP[e.ty]}${e.stops ? `\n${e.stops} Stopps · ${nf(e.m / e.stops, 1)} Min. je Stopp` : ''}${e.note ? '\n' + e.note : ''}`)}"><circle cx="${X(e.date)}" cy="${Y(e.m)}" r="13" fill="transparent"/><circle cx="${X(e.date)}" cy="${Y(e.m)}" r="5.5" fill="${esc(d.color)}" stroke="#fff" stroke-width="2"/></g>`).join('')}</svg>`;
+}
+function vStat(){
+  if (!chef && !cfg().statStaff) return '';
+  const all = statEntries(), ds = I().driver.filter(d => all.some(e => e.d === d.id)), show = ds.filter(d => !stat.d || d.id === stat.d), ys = [...new Set(I().entry.map(e => e.date.slice(0, 4)))].sort().reverse();
+  const bar = `<div class="row between" style="margin-bottom:14px"><h2>Statistik: Wie schnell fahren die Fahrer?</h2><div class="row">${sel('r', [['open', 'Laufender Monat'], ['90', 'Letzte 3 Monate'], ['180', 'Letzte 6 Monate'], ['365', 'Letzte 12 Monate'], ...ys.map(y => ['y' + y, 'Jahr ' + y]), ['all', 'Alles'], ...[...I().cut].reverse().slice(0, 12).map(c => [c.id, 'Abrechnung ' + mLabel(c.label)])], stat.range, 'data-ch="srange" aria-label="Zeitraum"')}${sel('d', [['', 'Alle Fahrer'], ...drvOpts('', true)], stat.d, 'data-ch="sdrv" aria-label="Fahrer"')}</div></div>`;
+  if (!show.length) return bar + '<section class="card"><p class="mut">In diesem Zeitraum gibt es keine Fahrten. Bitte oben einen anderen Zeitraum wählen.</p></section>';
+  const A = show.map(d => ({ d, ...analyse(all, d.id) })), sl = all.filter(e => show.some(d => d.id === e.d)), dts = sl.map(e => e.date).sort(), dom = { a: dts[0], b: dts[dts.length - 1], top: Math.ceil(Math.max(cfg().long + 30, ...sl.map(e => e.m)) / 60) * 60 }; if (dom.a === dom.b) { dom.a = addDays(dom.a, -3); dom.b = addDays(dom.b, 3); }
+  const wds = [1,2,3,4,5,6,7].filter(w => sl.some(e => wday(e.date) === w)), months = [...new Set(sl.map(e => e.date.slice(0, 7)))].sort().slice(-12), mx = Math.max(...sl.map(e => e.m));
+  const heat = l => { if (!l.length) return '<td class="num mut">–</td>'; const m = mean(l.map(e => e.m)); return `<td class="num" style="background:rgba(37,125,224,${(.04 + .3 * m / mx).toFixed(2)})">${nf(m / 60)} h<br><small>${l.length} ${l.length === 1 ? 'Fahrt' : 'Fahrten'}</small></td>`; }, out = outliers(all).filter(e => show.some(d => d.id === e.d));
+  return bar + `<div class="cards" style="margin-bottom:16px">${A.map(a => { const v = verdict(a.ratio); return `<section class="card"><h3 class="row">${sw(a.d)}${esc(a.d.name)}</h3><div style="margin:8px 0"><span class="tag ${v[0]}" style="font-size:16px;padding:3px 11px"><b>${v[1]}</b></span></div><p>${v[2]}${a.basis ? ` <small>(${a.basis})</small>` : ''}</p>
+    <table><tbody><tr><td>Fahrten</td><td class="num">${a.n}</td><td>Übliche Dauer</td><td class="num"><b>${hm(a.med)}</b></td></tr><tr><td>Kürzeste</td><td class="num">${hm(a.min)}</td><td>Längste</td><td class="num">${hm(a.max)}</td></tr><tr><td>▼ Kurz</td><td class="num">${a.short}</td><td>▲ Lang</td><td class="num">${a.long}</td></tr><tr><td>Min. je Stopp</td><td class="num">${a.perStop ? nf(a.perStop, 1) : '–'}</td><td>Trend</td><td class="num">${a.trend == null ? '–' : Math.abs(a.trend) < .05 ? '→ gleich' : a.trend > 0 ? '↗ ' + Math.round(a.trend * 100) + ' % länger' : '↘ ' + Math.round(-a.trend * 100) + ' % kürzer'}</td></tr></tbody></table></section>`; }).join('')}</div>
+  <section class="card"><h2>Dauer jeder Fahrt</h2><p class="mut">Jeder Punkt ist eine Fahrt. Darüberfahren zeigt Einzelheiten, ein Klick öffnet die Fahrt.</p>${show.map(d => chartTime(all, d, dom)).join('')}</section>
+  <section class="card"><h2>Auffällige Fahrten</h2>${out.length ? `<div class="scroll"><table><thead><tr><th>Tag</th><th>Fahrer</th><th>Zeit</th><th class="num">Dauer</th><th></th><th>Warum auffällig?</th><th>Kürzel</th><th>Notiz</th></tr></thead><tbody>${out.slice(0, 40).map(e => `<tr class="click" tabindex="0" data-a="entry" data-id="${esc(e.id)}"><td>${fdw(e.date)}</td><td>${sw(drv(e.d))} ${esc(drv(e.d).name)}</td><td>${e.s}–${e.e}</td><td class="num">${hm(e.m)}</td><td><span class="tag ${e.up ? 'o' : 'b'}">${e.up ? '▲' : '▼'}</span></td><td>${e.why}</td><td>${esc(e.kz)}</td><td>${esc(e.note)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="mut">Keine – alle Fahrten liegen im üblichen Rahmen.</p>'}</section>
+  <div class="cards"><section class="card"><h2>Durchschnitt je Wochentag</h2><div class="scroll"><table><thead><tr><th>Fahrer</th>${wds.map(w => `<th class="num">${WD[w].slice(0, 2)}</th>`).join('')}</tr></thead><tbody>${show.map(d => `<tr><td>${sw(d)} ${esc(d.name)}</td>${wds.map(w => heat(all.filter(e => e.d === d.id && wday(e.date) === w))).join('')}</tr>`).join('')}</tbody></table></div></section>
+  <section class="card"><h2>Mittags- und Nachmittagstouren</h2><div class="scroll"><table><thead><tr><th>Fahrer</th><th class="num">Mittag (vor ${cfg().noon})</th><th class="num">Nachmittag</th></tr></thead><tbody>${show.map(d => `<tr><td>${sw(d)} ${esc(d.name)}</td>${['m', 'n'].map(k => heat(all.filter(e => e.d === d.id && e.ty === k))).join('')}</tr>`).join('')}</tbody></table></div></section>
+  <section class="card"><h2>Entwicklung je Kalendermonat</h2><div class="scroll"><table><thead><tr><th>Monat</th>${show.map(d => `<th class="num">${esc(d.name)}</th>`).join('')}</tr></thead><tbody>${months.map(m => `<tr><td>${mLabel(m)}</td>${show.map(d => heat(all.filter(e => e.d === d.id && e.date.slice(0, 7) === m))).join('')}</tr>`).join('')}</tbody></table></div></section></div>
+  <p class="mut">So wird bewertet: Mittagstouren werden nur mit Mittagstouren und Nachmittagstouren nur mit Nachmittagstouren verglichen, immer mit den Fahrten der anderen Fahrer. Sind bei mindestens 3 Fahrten Stopps eingetragen, zählen stattdessen die Minuten je Stopp – das ist genauer. Verkehr und Entfernung kennt das Programm nicht.</p>`;
+}
+
+/* ---------- Protokoll ---------- */
+function vLog(){
+  if (!chef) return ''; const T = { entry: 'Fahrt', driver: 'Fahrer', slot: 'Fahrtag', exc: 'Dienstplan-Änderung', cut: 'Cut', set: 'Einstellungen', wage: 'Lohn', adj: 'Buchung', pay: 'Zahlstatus', cset: 'Chef-Einstellungen' }, out = [];
+  const desc = (t, d) => t === 'entry' ? `${drv(d.d).name}, ${fdw(d.date)}, ${d.s}–${d.e}` : t === 'driver' ? d.name : t === 'slot' ? `${drv(d.d).name}, ${WD[d.wd]} ${d.s}` : t === 'exc' ? `${drv(d.d).name}, ${fdw(d.date)}, ${d.k === 'aus' ? 'fällt aus' : 'zusätzlich'}` : t === 'cut' ? mLabel(d.label) : t === 'wage' ? drv(d.d).name + ': ' + (d.hist || []).map(h => eur(h.ct) + (h.from > '2000-01-01' ? ' ab ' + fd(h.from) : '')).join(', ') + `, Abzug ${nf(d.ded / 100, 1)} %` : t === 'adj' ? `${drv(d.d).name}: ${ADJ[d.k]?.[0]} ${eur(d.ct)}` : t === 'pay' ? `${drv(d.d).name}: ${PAYST[d.st]}` : '';
+  for (const r of recs.values()) { const x = r.t === 'x' ? chef.dec.get(r.id)?.x : r; if (!x?.h) continue; x.h.forEach((h, i) => out.push({ r, t: x.t, h, last: i === x.h.length - 1, txt: desc(x.t, x.d) })); }
+  const q = logQ.toLowerCase(), l = out.filter(o => !q || `${T[o.t]} ${o.txt} ${o.h.k} ${o.h.a} ${o.h.p} ${fts(o.h.at)}`.toLowerCase().includes(q)).sort((a, b) => b.h.at - a.h.at);
+  return `<section class="card"><div class="row between" style="margin-bottom:10px"><h2>Protokoll: Wer hat was eingetragen?</h2><input id="logq" placeholder="Suchen: Name, Kürzel, Datum …" value="${esc(logQ)}"></div><div class="scroll"><table><thead><tr><th>Wann</th><th>Kürzel</th><th>PC</th><th>Was</th><th>Betrifft</th><th>Änderung</th><th></th></tr></thead><tbody>${l.slice(0, 250).map(o => `<tr><td>${fts(o.h.at)}</td><td><b>${esc(o.h.k)}</b></td><td>${esc(o.h.p)}</td><td>${T[o.t] || ''} ${esc(o.h.a)}</td><td>${esc(o.txt)}</td><td>${(o.h.c || []).filter(c => FIELD[c[0]] && c[0] !== 'd').map(c => `<small>${FIELD[c[0]]}: ${esc(c[1] === '' ? '–' : c[1])} → ${esc(c[2] === '' ? '–' : c[2])}</small>`).join('<br>')}</td><td>${o.last && o.r.del && o.r.t === 'entry' ? `<button class="btn sm" data-a="restore" data-id="${esc(o.r.id)}">Wiederherstellen</button>` : ''}</td></tr>`).join('')}</tbody></table></div>${l.length > 250 ? `<p class="mut">Die neuesten 250 von ${l.length} Einträgen. Mit der Suche eingrenzen.</p>` : ''}</section>`;
+}
+
+/* ---------- Einstellungen ---------- */
+function vSet(){
+  const c = cfg(), s = chef ? cset() : null, ly = s ? Object.keys(s.lim).sort() : [];
+  return `<section class="card"><h2>Dieser PC</h2><form data-form="pc"><div class="row" style="align-items:flex-end;margin-top:10px">${fld('Name dieses PCs (steht im Protokoll)', `<input id="pcname" name="pcname" maxlength="30" value="${esc(ls.get('pcname') || '')}" placeholder="z. B. Kasse 1">`)}<button class="btn">Speichern</button></div></form><p>Datenordner: <b>${demo ? 'Probemodus (nichts wird gespeichert)' : esc(fs?.dir?.name || '–')}</b> ${demo ? '<button class="lnk" data-a="leaveDemo">Probemodus beenden</button>' : '<button class="lnk" data-a="folder">anderen Ordner wählen</button>'}</p><p class="mut">Programmversion ${APP_VERSION}</p></section>
+  ${chef ? `<form data-form="set"><section class="card"><h2>Allgemein</h2><div class="form" style="margin-top:10px">${fld('Name der Firma (für Ausdrucke)', inp('firm', c.firm))}${fld('Fahrt gilt als kurz unter (Stunden)', inp('short', nf(c.short / 60)))}${fld('Fahrt gilt als lang über (Stunden)', inp('long', nf(c.long / 60)))}${fld('Mittagstour: Start vor', inp('noon', c.noon, 'type="time"'))}${fld('Chef automatisch sperren nach (Min.)', inp('lock', c.lock, 'inputmode="numeric"'))}</div><label class="chk"><input type="checkbox" name="statStaff" ${c.statStaff ? 'checked' : ''}> Mitarbeiter dürfen die Statistik sehen (Zeiten, nie Löhne)</label>
+    ${fld('Kürzel der Mitarbeiter – eine Zeile pro Person, z. B. „AB = Anna Beispiel“', `<textarea name="kz" rows="5">${esc(c.kz.map(k => k.k + (k.n ? ' = ' + k.n : '')).join('\n'))}</textarea>`)}</section>
+  <section class="card"><h2>Lohn</h2><div class="form" style="margin-top:10px">${fld('Üblicher Abzug in %', inp('ded', nf(s.ded / 100)))}${fld('Standard-Stundenlohn für Ersatzfahrer (€)', inp('ersatz', s.ersatz ? nf(s.ersatz / 100) : '', 'placeholder="leer = einzeln eintragen"'))}${fld('E-Mail Steuerberater', inp('mail', s.mail))}</div>
+    <h3 style="margin-top:14px">Mindestlohn und Minijob-Grenze</h3><table style="max-width:520px"><thead><tr><th>Jahr</th><th>Mindestlohn (€)</th><th>Minijob-Grenze (€/Monat)</th></tr></thead><tbody>${[...ly, String(+ly[ly.length - 1] + 1)].map(y => `<tr><td>${y}</td><td>${inp('ml' + y, s.lim[y] ? nf(s.lim[y][0] / 100) : '', 'style="width:110px"')}</td><td>${inp('mj' + y, s.lim[y] ? nf(s.lim[y][1] / 100) : '', 'style="width:110px"')}</td></tr>`).join('')}</tbody></table><p class="mut">Nur für die Warnhinweise. Neue Werte bitte jedes Jahr ergänzen.</p></section><div class="row" style="margin-bottom:16px"><button class="btn pri">Einstellungen speichern</button><b class="derr" id="seterr"></b></div></form>
+  <section class="card"><h2>Chef-PIN</h2><div class="row" style="margin-top:10px"><button class="btn" data-a="pinChange">PIN ändern</button><button class="btn" data-a="recNew">Neuen Wiederherstellungscode erzeugen</button></div></section>
+  <section class="card"><h2>Daten</h2><p>Jeden Tag wird automatisch eine Sicherung im Ordner „${BACKUP_DIR}“ abgelegt.</p><div class="row"><button class="btn" data-a="bakNow">Jetzt sichern</button><button class="btn" data-a="bakRestore">Sicherung zurückholen …</button><button class="btn" data-a="importJson">Startdaten einlesen …</button></div></section>` : '<div class="note i">Weitere Einstellungen sieht nur der Chef nach Eingabe der PIN.</div>'}`;
+}
+async function saveSettings(f){
+  const v = n => f.elements[n].value.trim(), er = $('#seterr'); er.textContent = '';
+  try {
+    const short = Math.round(parseNum(v('short')) * 60), long = Math.round(parseNum(v('long')) * 60), lock = parseNum(v('lock')), ded = Math.round(parseNum(v('ded')) * 100), ez = v('ersatz') ? parseCents(v('ersatz')) : null;
+    if (!(short >= 0 && long > short)) throw new UserErr('Die Grenzen für kurze und lange Fahrten passen nicht.'); if (!(Number.isInteger(lock) && lock >= 1 && lock <= 240)) throw new UserErr('Automatisch sperren: bitte 1 bis 240 Minuten.'); if (!isTime(v('noon'))) throw new UserErr('Bitte die Uhrzeit der Mittagstour eintragen.'); if (!(ded >= 0 && ded <= 10000)) throw new UserErr('Abzug bitte in Prozent.'); if (ez !== null && !(ez > 0 && ez <= 20000)) throw new UserErr('Standard-Stundenlohn ist ungültig.');
+    const kz = [], seen = new Set(); for (const z of f.elements.kz.value.split('\n')) { const [k, ...n] = z.split('='), a = k.trim(); if (!a || seen.has(a.toLowerCase())) continue; if (a.length > 8) throw new UserErr(`Das Kürzel „${a}“ ist zu lang (höchstens 8 Zeichen).`); seen.add(a.toLowerCase()); kz.push({ k: a, n: n.join('=').trim() }); }
+    const lim = {}; for (const e of f.elements) if (/^ml\d{4}$/.test(e.name)) { const y = e.name.slice(2), a = e.value.trim(), b = v('mj' + y); if (!a && !b) continue; const m = parseCents(a), j = parseCents(b); if (!(m > 0 && j > 0)) throw new UserErr(`Bitte Mindestlohn und Minijob-Grenze für ${y} vollständig eintragen.`); lim[y] = [m, j]; }
+    const set = { ...cfg(), firm: v('firm'), short, long, noon: v('noon'), lock, statStaff: f.elements.statStaff.checked, kz }, cs = { ded, ersatz: ez, mail: v('mail'), lim };
+    await save(async () => [mk('set', 'set', set, 'Chef'), await mkx('cset', 'cset', cs)]); toast('✓ Einstellungen gespeichert');
+  } catch (e) { $('#seterr').textContent = e.message; }
+}
+const chkPin = (a, b) => { if (a.length < 4) throw new UserErr('Die PIN braucht mindestens 4 Zeichen.'); if (a !== b) throw new UserErr('Die beiden Eingaben sind nicht gleich.'); };
+const PINF = (l, n) => fld(l, inp(n, '', 'type="password" autocomplete="new-password"'));
+const showCode = code => new Promise(r => { const d = dlg({ title: 'Wiederherstellungscode aufschreiben', cancel: '', ok: 'Ich habe ihn aufgeschrieben', body: `<p>Falls die PIN vergessen wird, kommt man nur mit diesem Code wieder an die Löhne. Er wird <b>nur jetzt</b> angezeigt.</p><div class="rec">${code}</div><p>Bitte aufschreiben und sicher verwahren, nicht am PC.</p>`, run: () => {} }); d.addEventListener('close', r); });
+function pinSetup(){ dlg({ title: 'Chef-PIN festlegen', body: `<p>Mit der PIN schützt du Löhne, Gehälter und den Cut. Mitarbeiter arbeiten ohne PIN.</p><div class="form">${PINF('PIN (mindestens 4 Zeichen)', 'a')}${PINF('PIN wiederholen', 'b')}</div><p class="mut">4 Ziffern reichen gegen neugierige Blicke. Ein längeres Passwort schützt deutlich besser.</p>`, ok: 'PIN festlegen', run: async d => { chkPin(d.val('a'), d.val('b')); const code = await createVault(d.val('a')); setTimeout(() => showCode(code)); } }); }
+let fails = 0, blockUntil = 0;
+function login(){
+  if (!vault()) return pinSetup();
+  dlg({ title: 'Als Chef anmelden', ok: 'Anmelden', body: `<div class="form">${fld('Chef-PIN', inp('pin', '', 'type="password" autocomplete="off"'))}</div><p><button type="button" class="lnk" data-fg>PIN vergessen?</button></p>`, init: d => { d.querySelector('[name=pin]').focus(); d.querySelector('[data-fg]').onclick = () => { d.close2(); recover(); }; },
+    run: async d => { if (Date.now() < blockUntil) throw new UserErr(`Zu viele Fehlversuche. Bitte ${Math.ceil((blockUntil - Date.now()) / 1000)} Sekunden warten.`); const raw = await unwrap(vault().pin, d.val('pin')); if (!raw) { if (++fails >= 5) blockUntil = Date.now() + 30000 * (fails - 4); d.querySelector('[name=pin]').value = ''; throw new UserErr('Die PIN ist falsch.'); } fails = 0; await openChef(raw); } });
+}
+function recover(){ dlg({ title: 'PIN vergessen', ok: 'Neue PIN speichern', body: `<div class="form">${fld('Wiederherstellungscode', inp('c', '', 'placeholder="XXXX-XXXX-XXXX-XXXX"'), 'full')}${PINF('Neue PIN', 'a')}${PINF('Neue PIN wiederholen', 'b')}</div>`, run: async d => { chkPin(d.val('a'), d.val('b')); const raw = await unwrap(vault().rec, normCode(d.val('c'))); if (!raw) throw new UserErr('Der Code stimmt nicht.'); const pin = await wrap(raw, d.val('a')); await save(() => [{ id: 'vault', t: 'vault', d: { ...vault(), pin } }]); await openChef(raw); toast('✓ Neue PIN gespeichert'); } }); }
+function pinChange(){ dlg({ title: 'PIN ändern', body: `<div class="form">${PINF('Bisherige PIN', 'o')}${PINF('Neue PIN', 'a')}${PINF('Neue PIN wiederholen', 'b')}</div>`, run: async d => { chkPin(d.val('a'), d.val('b')); if (!await unwrap(vault().pin, d.val('o'))) throw new UserErr('Die bisherige PIN ist falsch.'); const pin = await wrap(chef.raw, d.val('a')); await save(() => [{ id: 'vault', t: 'vault', d: { ...vault(), pin } }]); toast('✓ PIN geändert'); } }); }
+
+/* ---------- Sicherung und Startdaten ---------- */
+const pickFile = () => new Promise(r => { const i = document.createElement('input'); i.type = 'file'; i.accept = '.json'; i.onchange = () => r(i.files[0]); i.click(); });
+async function restoreBackup(text){
+  let b; try { b = JSON.parse(text); } catch { throw new UserErr('Die Datei ist keine gültige Sicherung.'); } if (b?.app !== 'fahrerzeiten-sicherung' || !Array.isArray(b.recs)) throw new UserErr('Die Datei ist keine Fahrerzeiten-Sicherung.');
+  const list = b.recs.filter(okRec), old = new Map(list.map(r => [r.id, r])), sameVault = old.get('vault')?.d?.vid === vault()?.vid; if (!old.has('vault')) throw new UserErr('In dieser Sicherung fehlt der Chef-Bereich.');
+  await fs.backup(`vor-wiederherstellung-${today()}-${Date.now()}.json`, snapshotText());
+  const core = r => JSON.stringify([r.t, r.d, r.e, !!r.del]);
+  await save(() => [...list.filter(r => !(r.id === 'vault' && sameVault) && (!recs.has(r.id) || core(recs.get(r.id)) !== core(r))).map(({ v, pc, ...r }) => r), ...[...recs.values()].filter(r => !old.has(r.id) && !r.del).map(r => ({ ...r, del: true }))]);
+  if (!sameVault) lockChef();
+}
+async function bakDlg(){ const l = await fs.backups(); dlg({ title: 'Sicherung zurückholen', ok: 'Zurückholen', body: `<p>Alle Daten werden auf den Stand der Sicherung gesetzt, an allen PCs. Der jetzige Stand wird vorher gesichert.</p>${l.length ? fld('Sicherung', sel('n', l.map(n => [n, n.replace(/^sicherung-(\d{4}-\d\d-\d\d)\.json$/, (_, d) => fdw(d))]), l[0])) : '<p>Es gibt noch keine Sicherung.</p>'}`, run: async d => { if (!l.length) return; await restoreBackup(await fs.readBackup(d.val('n'))); toast('✓ Sicherung zurückgeholt'); } }); }
+async function importData(j){ // Startdaten (z. B. aus der alten Excel-Tabelle). Mehrfaches Einlesen legt nichts doppelt an.
+  if (j?.app !== 'fahrerzeiten-import') throw new UserErr('Das ist keine Startdaten-Datei für Fahrerzeiten.');
+  const need = id => !recs.has(id); let n = 0;
+  await save(async () => { const out = [];
+    (j.drivers || []).forEach((d, i) => { if (need(d.id)) out.push(mk(d.id, 'driver', { name: d.name, kind: d.kind || 'stamm', phone: '', color: COLORS[i % 8], off: false, no: i }, 'Excel', 'übernommen')); });
+    for (const e of j.entries || []) { if (!isDate(e.date) || !isTime(e.s) || !isTime(e.e) || toM(e.e) <= toM(e.s)) throw new UserErr('Fehlerhafte Fahrt in der Datei: ' + e.date); if (need(e.id)) { n++; out.push(mk(e.id, 'entry', { d: e.d, date: e.date, s: e.s, e: e.e, korr: e.korr || 0, stops: 0, note: e.note || '', kz: e.kz || '?' }, e.kz || 'Excel', 'aus Excel übernommen')); } }
+    for (const s of j.slots || []) if (need(s.id)) out.push(mk(s.id, 'slot', { d: s.d, wd: s.wd, s: s.s, e: s.e || '', weeks: 'a', from: s.from || today(), to: '' }, 'Excel', 'übernommen'));
+    for (const w of j.wages || []) if (need('w-' + w.d)) out.push(await mkx('w-' + w.d, 'wage', { d: w.d, ded: w.ded, hist: w.hist }, 'aus Excel übernommen'));
+    if (j.kz && !cfg().kz.length) out.push(mk('set', 'set', { ...cfg(), kz: j.kz.map(k => ({ k, n: '' })) }, 'Chef'));
+    return out; });
+  if (n && j.cut && !I().cut.some(c => c.label === j.cut.label)) await makeCut({ ...j.cut, at: new Date(j.cut.at).getTime() });
+  return n;
+}
+
+/* ---------- Hilfe ---------- */
+const vHelp = () => `<section class="card"><h2>Kurzanleitung</h2>
+<details open><summary>Fahrt eintragen</summary><p>Im Reiter „Zeiten“ den Fahrer anklicken, Datum, Start und Ende eintragen, Kürzel wählen, „Speichern“. Die Fahrt erscheint nach wenigen Sekunden an allen PCs. Zum Ändern oder Löschen auf die Fahrt klicken.</p><p><b>Korrektur in Min.:</b> Zeit dazu- oder abrechnen, z. B. <code>60</code> für eine Stunde extra oder <code>-15</code> für eine Pause. <b>Stopps:</b> freiwillig, macht die Statistik genauer.</p></details>
+<details><summary>Ersatzfahrer</summary><p>„＋ Ersatzfahrer“ anklicken, Namen eintragen, fertig. Die Fahrten zählen sofort mit und stehen in der Gehaltsabrechnung. Fährt jemand nicht mehr, im Reiter „Fahrer“ unter „Bearbeiten“ das Häkchen „Fährt nicht mehr“ setzen.</p></details>
+<details><summary>Dienstplan</summary><p>Die regulären Fahrtage legt der Chef fest. Fällt jemand aus, auf die Fahrt klicken und bei Bedarf eine Vertretung wählen. Fehlt nach einem geplanten Fahrtag die Zeit, erinnert ein gelber Hinweis im Reiter „Zeiten“.</p></details>
+${chef ? `<details open><summary>Chef: Monat abschließen (Cut)</summary><p>Unter „Gehälter“ → „✂ Cut setzen“. Stichtag prüfen, Übersicht ansehen, bestätigen. Ab dann zählt alles Neue zum nächsten Monat. Wird später noch eine ältere Fahrt eingetragen, erscheint sie als „Nachtrag“ im nächsten Monat.</p><p>Danach unter „Abrechnungen“ drucken, als Excel-Datei speichern oder als Text an den Steuerberater schicken. Der letzte Cut lässt sich rückgängig machen.</p></details>
+<details><summary>Chef: Löhne, Vorschüsse, Abzug</summary><p>Unter „Fahrer“ → „Lohn“ hat jeder Fahrer einen eigenen Stundenlohn, auf Wunsch mit „Gültig ab“. Vorschüsse, Zulagen und Auslagen buchst du unter „Gehälter“. Der Abzug (üblich 3,6 % Rentenbeitrag beim Minijob) ist je Fahrer einstellbar.</p></details>
+<details><summary>Chef: Wie sicher sind die Löhne?</summary><p>Löhne und Abrechnungen liegen verschlüsselt im Datenordner und sind nur mit PIN oder Wiederherstellungscode lesbar. Eine 4-stellige PIN hält Neugierige ab, ein Fachmann mit Zugriff auf den Ordner könnte sie aber durchprobieren. Wer mehr Schutz möchte, nimmt ein längeres Passwort.</p></details>` : ''}
+<details><summary>Oben steht „Keine Verbindung“</summary><p>Prüfen, ob das Netzlaufwerk im Explorer erreichbar ist. Das Programm verbindet sich danach von selbst. Solange keine Verbindung besteht, wird nichts gespeichert, und das Programm sagt das auch.</p></details></section>`;
+
+/* ---------- Aufbau und Bedienung ---------- */
+const VIEWS = { time: vTime, plan: vPlan, drivers: vDrivers, stat: vStat, pay: vPay, log: vLog, set: vSet, help: vHelp };
+let setDirty = false;
+function render(){
+  if (!fs) return; if (!TABS().some(t => t[0] === tab)) tab = 'time';
+  const act = document.activeElement, id = act && act.id && $('#view')?.contains(act) ? act.id : null, open = [...document.querySelectorAll('#view details')].map(d => [d.querySelector('summary').textContent, d.open]); let ss; try { ss = id && [act.selectionStart, act.selectionEnd]; } catch {}
+  const td0 = toursOn(today()).filter(t => !t.off);
+  if (!$('#view')) $('#root').innerHTML = '<header></header><nav></nav><main id="view"></main>';
+  $('header').innerHTML = `<svg class="hlogo" viewBox="0 0 64 64"><path d="M6 18h30v26H6zM39 26h10l9 10v8H39z" fill="#fff"/><circle cx="18" cy="47" r="7" fill="#b8975a" stroke="#4a2b45" stroke-width="3"/><circle cx="47" cy="47" r="7" fill="#b8975a" stroke="#4a2b45" stroke-width="3"/></svg><h1>Fahrerzeiten</h1><div id="today">Heute, ${fdw(today())}: ${holiday(today()) ? esc(holiday(today())) : ''} ${td0.length ? td0.map(t => `<b>${esc(drv(t.d).name)}</b> ${esc(t.s || '')}`).join(' · ') : 'keine Fahrt geplant'}</div><div class="st" id="st"></div><button class="hbtn ${chef ? 'chef' : ''}" data-a="${chef ? 'lock' : 'login'}">${chef ? '🔓 Chef – sperren' : '🔒 Chef anmelden'}</button>`;
+  $('nav').innerHTML = TABS().map(([k, t]) => `<button class="${tab === k ? 'on' : ''}" data-a="tab" data-k="${k}">${t}</button>`).join('');
+  if (!(tab === 'set' && setDirty && $('#view form[data-form]'))) {
+    $('#view').innerHTML = (demo ? '<div class="note w">Probemodus mit erfundenen Daten. Es wird nichts gespeichert. Chef-PIN: <b>1234</b> <button class="lnk" data-a="leaveDemo">Beenden</button></div>' : '') + (bad.size ? `<div class="note e">⚠ Eine Datendatei ist beschädigt (${esc([...bad].join(', '))}). Bitte nichts löschen. Der Chef kann unter Einstellungen eine Sicherung zurückholen.</div>` : '') + (chef?.fail ? `<div class="note e">⚠ ${chef.fail} verschlüsselte Einträge sind nicht lesbar.</div>` : '') + VIEWS[tab]();
+    document.querySelectorAll('#view details').forEach(d => { const o = open.find(x => x[0] === d.querySelector('summary').textContent); if (o) d.open = o[1]; });
+    if (id && $('#' + id)) { const e = $('#' + id); e.focus({ preventScroll: true }); try { if (ss && ss[0] != null) e.setSelectionRange(ss[0], ss[1]); } catch {} }
+  }
+  durHint(); status();
+}
+function status(){ const e = $('#st'); if (!e) return; const d = new Date(lastSync); e.innerHTML = `<span class="dot ${online ? 'ok' : 'err'}"></span>${online ? (demo ? 'Probemodus' : 'Verbunden ' + p2(d.getHours()) + ':' + p2(d.getMinutes())) : 'Keine Verbindung zum Datenordner'}`; }
+const cutBy = id => I().cut.find(c => c.id === id);
+const A = {
+  tab: e => { tab = e.k; setDirty = false; cutOpen = null; render(); scrollTo(0, 0); }, login, lock: lockChef,
+  pick: e => { draft.d = draft.d === e.id ? '' : e.id; render(); if (draft.d) $(draft.s ? '#f-e' : '#f-s')?.focus(); }, newErsatz: () => driverDlg(null, 'ersatz', id => { draft.d = id; }), entry: e => entryDlg(e.id),
+  fillMissing: e => { draft = { ...newDraft(e.date), d: e.id }; render(); scrollTo(0, 0); $('#f-s').focus(); }, excAus: e => ausDlg(e.id, e.date, e.slot), excNew: extraDlg, excEdit: e => excEdit(e.id), slot: e => slotDlg(e.id), wk: e => { weekOff = +e.n ? weekOff + +e.n : 0; render(); },
+  driver: e => driverDlg(e.id), driverNew: e => driverDlg(null, e.k), wage: e => wageDlg(e.id), adj: e => adjDlg(e.id), cut: cutDlg,
+  paySub: e => { paySub = e.k; cutOpen = null; render(); }, cutOpen: e => { paySub = 'cuts'; cutOpen = e.id; render(); scrollTo(0, 0); }, cutBack: () => { cutOpen = null; render(); }, cutUndo: e => undoCut(e.id), cutPrint: e => printCut(cutBy(e.id)), slip: e => printSlip(cutBy(e.id), e.d),
+  cutXlsx: e => { const c = cutBy(e.id); download(xlsx(cutSheets(c)), `Fahrerloehne ${c.label}.xlsx`); }, yearXlsx: () => download(xlsx(yearSheets(yearSel)), `Fahrerloehne Jahr ${yearSel}.xlsx`),
+  cutCopy: async e => { try { await navigator.clipboard.writeText(cutText(cutBy(e.id))); toast('✓ Text kopiert'); } catch { dlg({ title: 'Text für den Steuerberater', ok: '', cancel: 'Schließen', body: `<textarea rows="10" style="width:100%">${esc(cutText(cutBy(e.id)))}</textarea>` }); } },
+  cutMail: e => { const c = cutBy(e.id); location.href = `mailto:${encodeURIComponent(cset().mail)}?subject=${encodeURIComponent('Fahrerlöhne ' + mLabel(c.label))}&body=${encodeURIComponent(cutText(c).replace(/\n/g, '\r\n'))}`; },
+  restore: async e => { try { await save(() => { const o = recs.get(e.id); if (!o.del) return []; const { del, ...r } = mk(e.id, 'entry', o.d, 'Chef', 'wiederhergestellt'); return [r]; }); toast('✓ Wiederhergestellt'); } catch (x) { toast(x.message); } },
+  pinChange, recNew: async () => { if (!await ask('Neuer Wiederherstellungscode', '<p>Der bisherige Code gilt danach nicht mehr.</p>', 'Neuen Code erzeugen')) return; try { const c = recCode(), rec = await wrap(chef.raw, normCode(c)); await save(() => [{ id: 'vault', t: 'vault', d: { ...vault(), rec } }]); showCode(c); } catch (x) { toast(x.message); } },
+  bakNow: async () => { try { await fs.backup(`sicherung-${today()}-${Date.now()}.json`, snapshotText()); toast('✓ Sicherung gespeichert'); } catch (x) { toast('Sicherung hat nicht geklappt: ' + x.message); } }, bakRestore: bakDlg,
+  importJson: async () => { const f = await pickFile(); if (!f) return; try { const n = await importData(JSON.parse(await f.text())); toast(n ? `✓ ${n} Fahrten übernommen` : 'Alles schon vorhanden, nichts übernommen'); } catch (x) { dlg({ title: 'Einlesen hat nicht geklappt', body: `<p>${esc(x instanceof SyntaxError ? 'Die Datei ist beschädigt.' : x.message)}</p>`, ok: 'OK', cancel: '' }); } },
+  folder: () => chooseFolder(), connect: () => connect(), demo: startDemo, leaveDemo: () => { location.search ? location.search = '' : location.reload(); }
+};
+document.addEventListener('click', ev => { const k = ev.target.closest('[data-kz]'); if (k) { const box = k.closest('form'), i = box.querySelector('#f-kz, [name=kz]'); i.value = k.dataset.kz; if (i.id === 'f-kz') draft.kz = k.dataset.kz; return; } const b = ev.target.closest('[data-a]'); if (b && !b.disabled) { ev.preventDefault(); A[b.dataset.a]?.({ ...b.dataset }); } });
+document.addEventListener('keydown', ev => { if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.matches?.('tr[data-a]')) { ev.preventDefault(); ev.target.click(); } });
+document.addEventListener('input', ev => { const f = ev.target.dataset?.f; if (f) { draft[f] = ev.target.value; durHint(); } if (ev.target.closest('form[data-form]')) setDirty = true; if (ev.target.id === 'logq') { logQ = ev.target.value; render(); } });
+document.addEventListener('change', async ev => { const c = ev.target.dataset?.ch, v = ev.target.value; if (!c) return;
+  if (c === 'per') perSel = v; else if (c === 'drv') drvSel = v; else if (c === 'year') yearSel = v; else if (c === 'srange') stat.range = v; else if (c === 'sdrv') stat.d = v;
+  else if (c === 'pay') { const { cut, d } = ev.target.dataset; try { await save(async () => [await mkx(`p-${cut}-${d}`, 'pay', { cut, d, st: v, at: v === 'offen' ? '' : today() })]); toast('✓ ' + PAYST[v]); } catch (e) { toast(e.message); render(); } return; } render(); });
+document.addEventListener('submit', ev => { if (ev.target.id === 'ef') { ev.preventDefault(); submitDraft(); } const f = ev.target.dataset?.form; if (f) { ev.preventDefault(); setDirty = false; if (f === 'pc') { ls.set('pcname', ev.target.elements.pcname.value.trim() || null); toast('✓ Gespeichert'); } else { setDirty = true; saveSettings(ev.target).then(() => { if (!$('#seterr')?.textContent) { setDirty = false; render(); } }); } } });
+document.addEventListener('mousemove', ev => { const t = $('#tip'), h = ev.target.closest?.('[data-tip]'); if (!h) { t.style.display = 'none'; return; } t.textContent = h.dataset.tip; t.style.display = 'block'; t.style.left = Math.min(innerWidth - t.offsetWidth - 10, ev.clientX + 14) + 'px'; t.style.top = Math.max(8, ev.clientY - t.offsetHeight - 10) + 'px'; });
+window.addEventListener('afterprint', () => { $('#print').innerHTML = ''; });
+let lastAct = Date.now(); for (const e of ['pointerdown', 'keydown', 'wheel']) document.addEventListener(e, () => { lastAct = Date.now(); }, { passive: true, capture: true });
+
+/* ---------- Verbindung zum Datenordner ---------- */
+function idb(){ return new Promise((res, rej) => { const r = indexedDB.open('fahrerzeiten', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
+const idbGet = async k => { try { const db = await idb(); return await new Promise(r => { const q = db.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => r(q.result); q.onerror = () => r(null); }); } catch { return null; } };
+const idbSet = async (k, v) => { try { const db = await idb(); await new Promise(r => { const t = db.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, k); t.oncomplete = t.onerror = r; }); } catch {} };
+let handle = null;
+function welcome(msg = '', again){
+  $('#root').innerHTML = `<div class="welcome card"><h2 style="font-size:26px">Fahrerzeiten</h2>${window.showDirectoryPicker ? (again ? `<p>Bitte einmal mit dem Datenordner <b>„${esc(handle.name)}“</b> verbinden.</p><p><button class="btn pri" data-a="connect">Verbinden</button></p><p class="mut">Fragt der Browser nach Zugriff, am besten „Bei jedem Besuch zulassen“ wählen.</p><p><button class="lnk" data-a="folder">Anderen Ordner wählen</button></p>`
+    : `<p>Wähle den gemeinsamen Ordner auf eurem Netzlaufwerk, z. B. <code>X:\\Fahrerzeiten</code>. An <b>allen PCs denselben Ordner</b> wählen.</p><p><button class="btn pri" data-a="folder">Ordner auswählen</button></p><p><button class="lnk" data-a="demo">Erst mit Beispieldaten ausprobieren</button></p>`) : '<div class="note e">Dieses Programm läuft nur in <b>Microsoft Edge</b> oder <b>Google Chrome</b>. Bitte die Seite dort öffnen.</div>'}${msg ? `<div class="note e">${esc(msg)}</div>` : ''}</div>`;
+}
+async function chooseFolder(){
+  let h; try { h = await window.showDirectoryPicker({ id: 'fahrerzeiten', mode: 'readwrite' }); } catch (e) { if (e.name !== 'AbortError') toast('Der Ordner konnte nicht geöffnet werden: ' + e.message); return; }
+  try {
+    let has = false, inner = false; for await (const [n, x] of h.entries()) { if (n === DATA_DIR && x.kind === 'directory') has = true; if (/^pc-[a-z0-9]+\.json$/.test(n)) inner = true; }
+    if (inner) { toast('Bitte den Ordner darüber wählen, nicht „' + DATA_DIR + '“ selbst.'); return; }
+    if (!has && !await ask('Hier neu beginnen?', `<p>Im Ordner <b>„${esc(h.name)}“</b> gibt es noch keine Fahrerzeiten-Daten.</p><p>Beim allerersten PC ist das richtig. Arbeitet schon ein anderer PC damit, ist es der falsche Ordner.</p>`, 'Ja, hier beginnen')) return;
+  } catch (e) { toast('Der Ordner ist nicht lesbar: ' + e.message); return; }
+  await idbSet('dir', h); handle = h; begin(new FolderFS(h));
+}
+async function connect(){ try { if (await handle.requestPermission({ mode: 'readwrite' }) === 'granted') begin(new FolderFS(handle)); else welcome('Ohne Erlaubnis kann das Programm nichts lesen oder speichern.', true); } catch (e) { welcome(e.message, true); } }
+async function begin(f){
+  chef = null; recs = new Map(); files = new Map(); bad = new Set(); idx = null; fs = f; draft = newDraft();
+  try { await refresh(true); } catch (e) { fs = null; return welcome('Der Datenordner ist nicht erreichbar. Ist das Netzlaufwerk verbunden? (' + e.message + ')', !!handle); }
+  render(); dailyBackup(); if (!vault() && !demo) pinSetup();
+}
+let day = today(), ticks = 0, due = false;
+async function tick(){
+  if (chef && Date.now() - lastAct > cfg().lock * 60000) lockChef();
+  if (!fs) return;
+  try { const was = online, ch = await locked(() => refresh(++ticks % 12 === 0)); if (ch || !was || day !== today()) due = true;
+    if (due && Date.now() - lastAct > 4000) { due = false; if (day !== today()) { if (draft.date === day && !draft.s) draft.date = today(); day = today(); } render(); } else status(); } catch (e) { online = false; lastErr = e; status(); }
+}
+/* Updates (nur wenn über GitHub Pages geöffnet): still neu laden, wenn gerade niemand arbeitet */
+async function checkUpdate(){ if (!location.protocol.startsWith('http') || demo) return; try { const v = (await (await fetch('version.json', { cache: 'no-store' })).json()).version; if (v && v !== APP_VERSION) { const quiet = () => !chef && !document.querySelector('dialog') && !draft.d && !draft.s && !draft.note && Date.now() - lastAct > 60000; const t = setInterval(() => { if (quiet()) { clearInterval(t); location.reload(); } }, 5000); clearInterval(updT); } } catch {} }
+let updT = 0;
+
+/* ---------- Probemodus ---------- */
+async function startDemo(){
+  demo = true; handle = null; await begin(new DemoFS()); await createVault('1234');
+  const t = today(), es = [], N = ['Max Muster', 'Erika Beispiel']; let i = 0; const r = n => (i = (i * 9301 + 49297) % 233280) / 233280 * n;
+  for (let d = addDays(t, -150); d < t; d = addDays(d, 1)) { const w = wday(d); if (holiday(d)) continue; const p = { 1: ['demo-1', 980], 3: ['demo-1', 730], 2: ['demo-2', 990], 4: ['demo-2', 990], 5: ['demo-2', 990] }[w]; if (!p) continue; const s = p[1] + Math.floor(r(5)) * 5, m = Math.round((w === 3 ? 75 : p[0] === 'demo-1' ? 135 : 165) + r(60) - 25 + (r(1) > .94 ? 70 : 0)); es.push({ id: 'demo-e' + d, d: p[0], date: d, s: p2(Math.floor(s / 60)) + ':' + p2(s % 60), e: p2(Math.floor((s + m) / 60)) + ':' + p2((s + m) % 60), kz: ['AB', 'CD', 'EF'][Math.floor(r(3))] }); }
+  await importData({ app: 'fahrerzeiten-import', drivers: N.map((n, k) => ({ id: 'demo-' + (k + 1), name: n })), entries: es, kz: ['AB', 'CD', 'EF'], slots: [['demo-1', 1, '16:20'], ['demo-1', 3, '12:10'], ['demo-2', 2, '16:30'], ['demo-2', 4, '16:30'], ['demo-2', 5, '16:30']].map((x, k) => ({ id: 'demo-s' + k, d: x[0], wd: x[1], s: x[2], from: addDays(t, -150) })), wages: ['demo-1', 'demo-2'].map((d, k) => ({ d, ded: 360, hist: [{ from: '2000-01-01', ct: 1500 + k * 50 }] })) });
+  for (let k = 4; k >= 1; k--) { const m = new Date(Date.UTC(+t.slice(0, 4), +t.slice(5, 7) - 1 - k, 18)), u = isoOf(m); if (openEntries().some(e => e.date <= u)) await makeCut({ upTo: u, label: u.slice(0, 7), at: m.getTime() + 15 * 36e5 }); }
+  lockChef();
+}
+
+(async function start(){
+  if (new URLSearchParams(location.search).has('demo')) { await startDemo(); }
+  else { handle = window.showDirectoryPicker ? await idbGet('dir') : null; if (!handle) welcome(); else { let p = 'prompt'; try { p = await handle.queryPermission({ mode: 'readwrite' }); } catch {} p === 'granted' ? await begin(new FolderFS(handle)) : welcome('', true); } }
+  setInterval(tick, 5000); updT = setInterval(checkUpdate, 15 * 60000); setTimeout(checkUpdate, 20000);
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+})();
+</script>
+</body>
+</html>

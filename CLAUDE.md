@@ -1,0 +1,29 @@
+# Hinweise zur Weiterentwicklung
+
+Der Nutzer ist kein Programmierer. Einfach erklären, auf Deutsch. Bei jeder Änderung die Hilfe im Programm (`vHelp`) mitpflegen.
+
+## Regeln
+- **Keine echten Daten ins Repository**: keine Namen, Zeiten, Löhne, Servernamen. Tests nur mit erfundenen Namen.
+- Nichts auf dem Server installieren. Das Programm braucht nur einen gemeinsamen Ordner.
+- Eine Datei (`index.html`), keine Bibliotheken, keine Verbindung ins Internet (CSP erlaubt nur die eigene Adresse).
+- Farbe dieses Programms: Aubergine `#4a2b45` mit Gold `#b8975a` (jedes Programm des Nutzers hat eine eigene Farbe).
+- Läuft über GitHub Pages neben anderen Programmen des Nutzers auf derselben Adresse: localStorage-Schlüssel immer mit `fz-`, IndexedDB `fahrerzeiten`, Cache `fahrerzeiten-app`.
+
+## Update-Ablauf
+1. `index.html` ändern, Version in `APP_VERSION` **und** `version.json` gleich hochzählen.
+2. `node tests/test.js` muss „ALLES OK“ melden.
+3. Push auf `main`. Die PCs prüfen alle 15 Minuten und laden still neu, wenn gerade niemand arbeitet.
+4. Datenformat rückwärtskompatibel halten: Felder nur ergänzen.
+
+## Datenmodell
+- Ordner: `Daten/pc-<kennung>.json` und `Sicherungen/`.
+- **Jeder PC schreibt nur seine eigene Datei** und liest alle (`refresh`, `save`). Je Datensatz (`id`) gewinnt die höchste Version `v` (Zeit, mindestens größte gesehene + 1), bei Gleichstand `pc`. Gelöscht heißt `del: true`.
+- `save(fn)`: liest zuerst frisch, `fn` prüft gegen den neuesten Stand und darf `UserErr` werfen, erst dann wird geschrieben. Beschädigte Dateien werden nie überschrieben.
+- Offen: `driver`, `entry`, `slot` (reguläre Fahrtage), `exc` (Ausfall `aus` / Zusatz `extra`), `set`, `cut` (Liste der Fahrt-IDs). `h` ist der Verlauf.
+- Verschlüsselt (AES-GCM, `t:'x'`, Feld `e`): `wage`, `adj` (Vorschuss `vor`, Zulage `plus`, Auslagen `ausl`), `pay` (Zahlstatus), `cset`; beim `cut` zusätzlich `e` mit der eingefrorenen Abrechnung. Schlüssel im Datensatz `vault`, verpackt mit PIN und mit Wiederherstellungscode (PBKDF2, 600 000 Runden). Neue Lohndaten **immer** verschlüsselt ablegen (`mkx`) und Notizen mit Beträgen nie in offene Felder schreiben.
+
+## Cut
+Eine Fahrt gehört zu einem Monat, weil ihre ID im `cut` steht, nicht wegen ihres Datums. Alles ohne Cut ist offen. Spät eingetragene Fahrten landen so automatisch im nächsten Monat („Nachtrag“). Die Abrechnung ist eine Momentaufnahme; spätere Lohnänderungen ändern sie nicht. Nur der letzte Cut lässt sich aufheben.
+
+## Rechnung
+Minuten und Cent als ganze Zahlen. Je Stundenlohn: Minuten × Cent / 60, gerundet. Brutto = Summe + Zulagen. Netto = Brutto × (1 − Abzug). Auszahlung = Netto + Auslagen − Vorschuss.
