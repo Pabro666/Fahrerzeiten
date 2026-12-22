@@ -6,17 +6,17 @@ Der Nutzer ist kein Programmierer. Einfach erklären, auf Deutsch. Bei jeder Än
 - **Keine echten Daten ins Repository**: keine Namen, Zeiten, Löhne, Servernamen. Tests nur mit erfundenen Namen.
 - Nichts auf dem Server installieren. Das Programm braucht nur einen gemeinsamen Ordner.
 - Eine Datei (`index.html`), keine Bibliotheken, keine Verbindung ins Internet (CSP erlaubt nur die eigene Adresse).
-- Farbe dieses Programms: Aubergine `#4a2b45` mit Gold `#b8975a` (jedes Programm des Nutzers hat eine eigene Farbe).
+- Farbe dieses Programms: helles Blau wie im Icon (Kopf `#a9dcff`–`#7cc4f5`, Knöpfe `#1a76b8`, Cut gelb `#ffcf4a`). Kein Dunkelblau als Fläche (ausdrücklicher Wunsch).
 - Läuft über GitHub Pages neben anderen Programmen des Nutzers auf derselben Adresse: localStorage-Schlüssel immer mit `fz-`, IndexedDB `fahrerzeiten`, Cache `fahrerzeiten-app`.
 - **App-Kennung:** `id` in `manifest.json` ist `/Fahrerzeiten/` und darf nie geändert werden. Edge rechnet die `id` ab der Hauptadresse, nicht ab dem Ordner: `./` wäre dieselbe Kennung wie beim Kalender, und Edge hielte beide für ein Programm.
-- **Übersichtlichkeit (ausdrücklicher Wunsch):** Es gibt genau drei Reiter: „Fahrt eintragen“, „Gehaltsabrechnung“, „Einstellungen“. Neues kommt ins Menü der Einstellungen (`SECS`, `SEC`), nie als neuer Reiter. Die Gehaltsabrechnung beginnt immer mit dem Cut, dann aktuelles Gehalt, dann letzte Gehälter.
+- **Übersichtlichkeit (ausdrücklicher Wunsch):** Es gibt genau drei Reiter: „Fahrt eintragen“, „Gehaltsabrechnung“, „Einstellungen“. Neues kommt als Kachel ins Menü der Einstellungen (`SECS`, `SEC`), nie als neuer Reiter und nicht als Seitenleiste. Die Gehaltsabrechnung beginnt immer mit dem Cut, dann aktuelles Gehalt, dann letzte Gehälter.
 - **Icon:** weißer Lieferwagen auf Hellblau (`auto-192.png`, `auto-512.png`, `LOGO`). Bei Änderungen neue Dateinamen vergeben, sonst übernehmen installierte Apps das Bild nicht.
 - **Mail:** nur über `mailto:` (kein Server). Lange Listen gehen über die Zwischenablage (Grenze rund 1900 Zeichen).
 
 ## Update-Ablauf
 1. `index.html` ändern, Version in `APP_VERSION` **und** `version.json` gleich hochzählen.
 2. `node tests/test.js` muss „ALLES OK“ melden.
-3. Push auf `main`. Die PCs prüfen alle 15 Minuten und laden still neu, wenn gerade niemand arbeitet.
+3. Push auf `main`. Die PCs prüfen beim Start, beim Hineinklicken und alle 5 Minuten, zeigen einen gelben Balken „Neue Version“ und laden von selbst neu, wenn gerade niemand arbeitet.
 4. Datenformat rückwärtskompatibel halten: Felder nur ergänzen.
 
 ## Datenmodell

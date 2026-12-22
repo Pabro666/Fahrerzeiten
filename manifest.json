@@ -7,8 +7,8 @@
   "scope": "./",
   "id": "/Fahrerzeiten/",
   "display": "standalone",
-  "background_color": "#f6f3ee",
-  "theme_color": "#4a2b45",
+  "background_color": "#eef7fe",
+  "theme_color": "#8ccbf7",
   "icons": [
     { "src": "auto-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "auto-512.png", "sizes": "512x512", "type": "image/png" }

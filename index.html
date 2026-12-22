@@ -4,73 +4,74 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'">
-<meta name="theme-color" content="#4a2b45">
+<meta name="theme-color" content="#8ccbf7">
 <meta name="robots" content="noindex">
 <title>Fahrerzeiten</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23a9dcff'/%3E%3Cstop offset='1' stop-color='%235bb4f2'/%3E%3C/linearGradient%3E%3ClinearGradient id='b' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ffffff'/%3E%3Cstop offset='1' stop-color='%23e3ebf3'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' fill='url(%23bg)'/%3E%3Cellipse cx='256' cy='368' rx='186' ry='13' fill='%232f7fb8' opacity='.35'/%3E%3Cpath d='M78 338V190Q78 164 104 164H300Q330 164 348 186L388 238L420 250Q440 257 440 280V326Q440 344 422 344H84Q78 344 78 338Z' fill='url(%23b)'/%3E%3Cpath d='M78 300H440V326Q440 344 422 344H84Q78 344 78 338Z' fill='%231d4f7c'/%3E%3Cpath d='M286 188H300Q318 188 329 202L357 238H286Z' fill='%231f3a56'/%3E%3Cpath d='M300 188L322 238H338L311 189Z' fill='%23fff' opacity='.22'/%3E%3Cpath d='M270 184V300' stroke='%23b9c8d6' stroke-width='5'/%3E%3Cpath d='M100 188H246' stroke='%23cfdbe6' stroke-width='6' stroke-linecap='round'/%3E%3Crect x='288' y='256' width='24' height='8' rx='4' fill='%238fa3b5'/%3E%3Cpath d='M440 272H424Q414 272 414 281Q414 290 424 290H440Z' fill='%23ffd45e'/%3E%3Crect x='78' y='256' width='11' height='32' rx='4' fill='%23e4483d'/%3E%3Cpath d='M118 344A48 48 0 0 1 214 344ZM310 344A48 48 0 0 1 406 344Z' fill='%2312314d'/%3E%3Cg fill='%2326313c'%3E%3Ccircle cx='166' cy='344' r='37'/%3E%3Ccircle cx='358' cy='344' r='37'/%3E%3C/g%3E%3Cg fill='%23dfe6ec'%3E%3Ccircle cx='166' cy='344' r='19'/%3E%3Ccircle cx='358' cy='344' r='19'/%3E%3C/g%3E%3Cg fill='%238494a3'%3E%3Ccircle cx='166' cy='344' r='6'/%3E%3Ccircle cx='358' cy='344' r='6'/%3E%3C/g%3E%3C/svg%3E">
 <style>
-:root{--main:#4a2b45;--main2:#6a4263;--gold:#b8975a;--gold-l:#f1e8d6;--bg:#f6f3ee;--card:#fff;--line:#e3ddd2;--text:#231c22;--muted:#6b6470;
+:root{--main:#1a76b8;--main2:#145f96;--gold:#ffcf4a;--gold-l:#fff1c4;--bg:#eef7fe;--card:#fff;--line:#cfe2f1;--text:#12314d;--muted:#4f6578;
 --red:#b42318;--red-l:#fdecea;--green:#1f7a4d;--green-l:#e3f4ea;--blue:#1757ac;--blue-l:#e6f0fc;--orange:#9a4a10;--orange-l:#fdeee3;--yellow-l:#fff6dc;color-scheme:light}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 "Segoe UI",system-ui,-apple-system,sans-serif}
 button,input,select,textarea{font:inherit;color:inherit}
 h1,h2,h3{margin:0;color:var(--main);line-height:1.25}h2{font-size:21px}h3{font-size:16.5px}
 p{margin:.4em 0}small,.mut{color:var(--muted)}small{font-size:13px}
-header{background:var(--main);color:#fff;padding:10px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
-header h1{color:#fff;font-size:19px}.hlogo{width:42px;height:42px;flex:none;border-radius:10px}
-#today{font-size:13.5px;color:#eadfe8;flex:1;min-width:200px}#today b{color:#fff}
-.hbtn{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);color:#fff;border-radius:9px;padding:7px 13px;cursor:pointer}.hbtn:hover{background:rgba(255,255,255,.22)}
-.hbtn.chef{background:var(--gold);border-color:var(--gold);color:#231c22;font-weight:600}
-.st{font-size:13px;display:flex;align-items:center;gap:6px;color:#eadfe8}.dot{width:9px;height:9px;border-radius:50%;background:#aaa}.dot.ok{background:#5fd08d}.dot.err{background:#ff7a6b}
+header{background:linear-gradient(#a9dcff,#7cc4f5);color:#12314d;padding:10px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header h1{color:#12314d;font-size:20px}.hlogo{width:42px;height:42px;flex:none;border-radius:10px}
+#today{font-size:13.5px;color:#12314d;flex:1;min-width:200px}#today b{color:#12314d}
+.hbtn{background:#fff;border:1px solid #fff;color:#12314d;border-radius:9px;padding:7px 13px;cursor:pointer}.hbtn:hover{background:#eef7fe}
+.hbtn.chef{font-weight:600}
+.st{font-size:13px;display:flex;align-items:center;gap:6px;color:#12314d}.dot{width:9px;height:9px;border-radius:50%;background:#aaa}.dot.ok{background:#1f7a4d}.dot.err{background:#b42318}
 nav{display:flex;gap:2px;padding:0 14px;background:#fff;border-bottom:1px solid var(--line);overflow-x:auto;position:sticky;top:0;z-index:5}
-nav button{border:0;background:none;padding:12px 14px 10px;cursor:pointer;border-bottom:3px solid transparent;color:var(--muted);white-space:nowrap}
-nav button:hover{color:var(--main)}nav button.on{color:var(--main);font-weight:600;border-color:var(--gold)}
+nav button{border:0;background:none;padding:14px 18px 11px;font-size:16px;cursor:pointer;border-bottom:3px solid transparent;color:var(--muted);white-space:nowrap}
+nav button:hover{color:var(--main)}nav button.on{color:var(--main);font-weight:600;border-color:var(--main)}
 main{max-width:1380px;margin:0 auto;padding:18px 20px 60px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:16px;min-width:0}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.sp{flex:1}.between{justify-content:space-between}
-.btn{border:1px solid var(--line);background:#fff;border-radius:9px;padding:8px 14px;cursor:pointer}.btn:hover{border-color:var(--main2);background:#fbf9f6}
+.btn{border:1px solid var(--line);background:#fff;border-radius:9px;padding:8px 14px;cursor:pointer}.btn:hover{border-color:var(--main2);background:#f3f9fe}
 .btn.pri{background:var(--main);border-color:var(--main);color:#fff;font-weight:600}.btn.pri:hover{background:var(--main2)}
-.btn.gold{background:var(--gold);border-color:var(--gold);font-weight:600}.btn.gold:hover{background:#c8a96d}
+.btn.gold{background:var(--gold);border-color:var(--gold);font-weight:600}.btn.gold:hover{background:#ffdc7a}
 .btn.red{color:var(--red);border-color:#eec5c1}.btn.sm{padding:4px 10px;font-size:13.5px}.btn:disabled{opacity:.5;cursor:default}
 .lnk{border:0;background:none;padding:0;color:var(--main2);text-decoration:underline;cursor:pointer}
-:focus-visible{outline:3px solid #c9a9c3;outline-offset:1px}
+:focus-visible{outline:3px solid #8ccbf7;outline-offset:1px}
 label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted);font-weight:600}
-input,select,textarea{border:1px solid #cfc7bb;border-radius:8px;padding:8px 10px;background:#fff;font-weight:400;font-size:15px;color:var(--text);max-width:100%}
+input,select,textarea{border:1px solid #a9c5da;border-radius:8px;padding:8px 10px;background:#fff;font-weight:400;font-size:15px;color:var(--text);max-width:100%}
 input[type=checkbox]{width:18px;height:18px;margin:0}input[type=color]{padding:2px;height:38px}
 .chk{display:flex;gap:9px;align-items:center;margin:8px 0}
 .form{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.full{grid-column:1/-1}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
 .chip{border:2px solid var(--line);background:#fff;border-radius:11px;padding:8px 14px;cursor:pointer;display:flex;gap:8px;align-items:center;font-weight:600}
-.chip:hover{border-color:var(--main2)}.chip.on{border-color:var(--main);background:#f5edf3}.chip.add{border-style:dashed;font-weight:400}
-.kchip{border:1px solid var(--line);background:#fff;border-radius:7px;padding:3px 9px;cursor:pointer;font-size:13.5px}.kchip:hover,.kchip.on{border-color:var(--main);background:#f5edf3}
+.chip:hover{border-color:var(--main2)}.chip.on{border-color:var(--main);background:#e3f3ff}.chip.add{border-style:dashed;font-weight:400}
+.kchip{border:1px solid var(--line);background:#fff;border-radius:7px;padding:3px 9px;cursor:pointer;font-size:13.5px}.kchip:hover,.kchip.on{border-color:var(--main);background:#e3f3ff}
 .sw{width:12px;height:12px;border-radius:50%;flex:none;display:inline-block}
 table{border-collapse:collapse;width:100%}th{font-size:12.5px;color:var(--muted);text-align:left;font-weight:600;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
-td{padding:7px 8px;border-bottom:1px solid #f0ebe2}tr:last-child td{border-bottom:0}.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-tr.click{cursor:pointer}tr.click:hover td{background:#fbf7f2}tfoot td{font-weight:700;border-top:2px solid var(--line)}
+td{padding:7px 8px;border-bottom:1px solid #e4eff8}tr:last-child td{border-bottom:0}.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.click{cursor:pointer}tr.click:hover td{background:#f1f8fe}tfoot td{font-weight:700;border-top:2px solid var(--line)}
 .scroll{overflow-x:auto}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(430px,100%),1fr));gap:16px}.cards .card{margin:0}
-.tag{display:inline-block;border-radius:6px;padding:1px 7px;font-size:12.5px;background:#efeae1;color:#4c4550;white-space:nowrap}
+.tag{display:inline-block;border-radius:6px;padding:1px 7px;font-size:12.5px;background:#e6eff6;color:#2f4a60;white-space:nowrap}
 .tag.g{background:var(--green-l);color:#135535}.tag.r{background:var(--red-l);color:var(--red)}.tag.b{background:var(--blue-l);color:var(--blue)}.tag.o{background:var(--orange-l);color:var(--orange)}.tag.y{background:var(--gold-l);color:#5d4718}
 .note{border-radius:10px;padding:10px 14px;margin:10px 0;border:1px solid}.note.w{background:var(--yellow-l);border-color:#ecd9a0}.note.e{background:var(--red-l);border-color:#eec5c1}.note.i{background:var(--blue-l);border-color:#c5daf5}.note.ok{background:var(--green-l);border-color:#b9dfc9}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px;margin-bottom:16px}.tile{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 16px}.tile .v{font-size:25px;font-weight:650;color:var(--main);font-variant-numeric:tabular-nums}.tile .l{font-size:13px;color:var(--muted)}
-.week{display:grid;grid-template-columns:repeat(7,minmax(118px,1fr));gap:8px}.day{background:#fff;border:1px solid var(--line);border-radius:11px;padding:9px;min-height:130px}.day.t{border:2px solid var(--gold)}.day.hol{background:#f3efe8}.day h4{margin:0 0 7px;font-size:13.5px;color:var(--main);display:flex;justify-content:space-between}
-.tour{border-left:4px solid;background:#faf7f3;border-radius:6px;padding:5px 8px;margin-bottom:6px;font-size:13.5px;width:100%;text-align:left;border-top:0;border-right:0;border-bottom:0;cursor:pointer;display:block}.tour.aus{opacity:.65}.tour.aus b{text-decoration:line-through}
+.week{display:grid;grid-template-columns:repeat(7,minmax(118px,1fr));gap:8px}.day{background:#fff;border:1px solid var(--line);border-radius:11px;padding:9px;min-height:130px}.day.t{border:2px solid var(--gold)}.day.hol{background:#e9f1f8}.day h4{margin:0 0 7px;font-size:13.5px;color:var(--main);display:flex;justify-content:space-between}
+.tour{border-left:4px solid;background:#f3f9fe;border-radius:6px;padding:5px 8px;margin-bottom:6px;font-size:13.5px;width:100%;text-align:left;border-top:0;border-right:0;border-bottom:0;cursor:pointer;display:block}.tour.aus{opacity:.65}.tour.aus b{text-decoration:line-through}
 .sub{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap}.sub button{border:1px solid var(--line);background:#fff;border-radius:20px;padding:6px 16px;cursor:pointer}.sub button.on{background:var(--main);color:#fff;border-color:var(--main)}
-dialog{border:0;border-radius:16px;padding:0;width:min(560px,94vw);max-height:92vh;box-shadow:0 20px 60px rgba(40,20,35,.35)}dialog.wide{width:min(980px,96vw)}dialog::backdrop{background:rgba(40,25,38,.45)}
+dialog{border:0;border-radius:16px;padding:0;width:min(560px,94vw);max-height:92vh;box-shadow:0 20px 60px rgba(18,49,77,.3)}dialog.wide{width:min(980px,96vw)}dialog::backdrop{background:rgba(18,49,77,.4)}
 dialog form{padding:20px 22px}dialog h2{margin-bottom:12px}.dbtn{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}.derr{color:var(--red);font-weight:600;margin-top:10px}.derr:empty{display:none}
 #toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--main);color:#fff;border-radius:10px;padding:11px 20px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:50}#toast.on{opacity:1}
-#tip{position:fixed;background:#231c22;color:#fff;border-radius:8px;padding:7px 11px;font-size:13px;pointer-events:none;display:none;z-index:60;white-space:pre-line;max-width:280px}
+#tip{position:fixed;background:#12314d;color:#fff;border-radius:8px;padding:7px 11px;font-size:13px;pointer-events:none;display:none;z-index:60;white-space:pre-line;max-width:280px}
 .welcome{max-width:640px;margin:8vh auto;text-align:center}.welcome .btn{font-size:16px;padding:12px 22px}
 details{margin:6px 0}summary{cursor:pointer;font-weight:600;color:var(--main)}
 svg text{font:12px "Segoe UI",system-ui,sans-serif;fill:var(--muted)}.hot{cursor:pointer}
-code{background:#f0ebe2;border-radius:5px;padding:1px 6px}
+code{background:#e4eff8;border-radius:5px;padding:1px 6px}
 #today{background:none;border:0;text-align:left;cursor:pointer;font:inherit;font-size:13.5px}#today:hover{text-decoration:underline}
-.setwrap{display:grid;grid-template-columns:250px minmax(0,1fr);gap:20px;align-items:start}.setnav{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px;position:sticky;top:64px}
-.setnav h4{margin:12px 10px 4px;font-size:12.5px;color:var(--muted);font-weight:600}.setnav h4:first-child{margin-top:4px}.setnav button{display:block;width:100%;text-align:left;border:0;background:none;border-radius:9px;padding:9px 12px;cursor:pointer}.setnav button:hover{background:#f7f2f5}.setnav button.on{background:var(--main);color:#fff;font-weight:600}
-.cutbar{display:flex;gap:20px;align-items:center;flex-wrap:wrap;border:2px solid var(--gold);background:#fffdf8}.cutbar .btn{font-size:17px;padding:13px 24px}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:14px;margin:10px 0 26px}
+.stile{display:flex;gap:16px;align-items:center;text-align:left;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;cursor:pointer;min-height:98px}.stile:hover{border-color:var(--main);background:#f6fbff}
+.stile svg{flex:none;width:50px;height:50px;padding:12px;border-radius:14px;background:#d6eeff;fill:none;stroke:var(--main);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.stile b{display:block;font-size:17px;color:#12314d}.stile span{color:var(--muted);font-size:14px}
+#upd{position:sticky;top:0;z-index:20;background:#ffcf4a;padding:10px 20px;display:flex;gap:14px;align-items:center;justify-content:center;font-weight:600}
+.cutbar{display:flex;gap:20px;align-items:center;flex-wrap:wrap;border:2px solid var(--gold);background:#ffffff}.cutbar .btn{font-size:17px;padding:13px 24px}
 .pcard .big{font-size:31px;font-weight:650;color:var(--main);font-variant-numeric:tabular-nums;line-height:1.2}.pcard dl{display:grid;grid-template-columns:1fr auto;gap:5px 14px;margin:12px 0 4px}.pcard dt{color:var(--muted)}.pcard dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
 .pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:16px}.pgrid .card{margin:0}
-@media(max-width:800px){.setwrap{grid-template-columns:1fr}.setnav{position:static}}
 #print{display:none}
 @media(max-width:900px){.week{grid-template-columns:1fr 1fr}}
 @media print{@page{margin:14mm}body{background:#fff;font-size:11.5pt}body>*:not(#print){display:none!important}#print{display:block!important}#print .pg{break-after:page}#print .pg:last-child{break-after:auto}#print h1{font-size:17pt;color:#000}#print h2,#print h3{color:#000}#print table{margin:10px 0 16px}#print td,#print th{border-bottom:1px solid #bbb;color:#000;padding:4px 6px}#print tr{break-inside:avoid}.sig{margin-top:44px;display:flex;gap:40px}.sig div{border-top:1px solid #000;flex:1;padding-top:4px;font-size:10pt}}
@@ -85,7 +86,7 @@ code{background:#f0ebe2;border-radius:5px;padding:1px 6px}
    Eine Datei, keine Bibliotheken, kein Server. Hinweise: CLAUDE.md
    ===================================================================== */
 const LOGO = `<defs><linearGradient id="h-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9dcff"/><stop offset="1" stop-color="#5bb4f2"/></linearGradient><linearGradient id="h-b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e3ebf3"/></linearGradient></defs><rect width="512" height="512" fill="url(#h-bg)"/><ellipse cx="256" cy="368" rx="186" ry="13" fill="#2f7fb8" opacity=".35"/><path d="M78 338V190Q78 164 104 164H300Q330 164 348 186L388 238L420 250Q440 257 440 280V326Q440 344 422 344H84Q78 344 78 338Z" fill="url(#h-b)"/><path d="M78 300H440V326Q440 344 422 344H84Q78 344 78 338Z" fill="#1d4f7c"/><path d="M286 188H300Q318 188 329 202L357 238H286Z" fill="#1f3a56"/><path d="M300 188L322 238H338L311 189Z" fill="#fff" opacity=".22"/><path d="M270 184V300" stroke="#b9c8d6" stroke-width="5"/><path d="M100 188H246" stroke="#cfdbe6" stroke-width="6" stroke-linecap="round"/><rect x="288" y="256" width="24" height="8" rx="4" fill="#8fa3b5"/><path d="M440 272H424Q414 272 414 281Q414 290 424 290H440Z" fill="#ffd45e"/><rect x="78" y="256" width="11" height="32" rx="4" fill="#e4483d"/><path d="M118 344A48 48 0 0 1 214 344ZM310 344A48 48 0 0 1 406 344Z" fill="#12314d"/><g fill="#26313c"><circle cx="166" cy="344" r="37"/><circle cx="358" cy="344" r="37"/></g><g fill="#dfe6ec"><circle cx="166" cy="344" r="19"/><circle cx="358" cy="344" r="19"/></g><g fill="#8494a3"><circle cx="166" cy="344" r="6"/><circle cx="358" cy="344" r="6"/></g>`;
-const APP_VERSION = '1.3';
+const APP_VERSION = '1.4';
 const DATA_DIR = 'Daten', BACKUP_DIR = 'Sicherungen';
 
 /* ---------- Hilfen ---------- */
@@ -487,11 +488,19 @@ const PAYST = { offen: 'Offen', ueber: 'Überwiesen', bar: 'Bar gegeben' };
 const payState = (cut, d) => I().pay.find(p => p.cut === cut && p.d === d) || { st: 'offen' };
 
 /* ---------- Ansichten ---------- */
-let tab = 'time', setSec = 'drivers', perSel = 'open', paySub = '', cutOpen = null, allCuts = false, yearSel = '', weekOff = 0, logQ = '';
+let tab = 'time', setSec = '', perSel = 'open', paySub = '', cutOpen = null, allCuts = false, yearSel = '', weekOff = 0, logQ = '';
 const stat = { range: '180', d: '' };
 const TABS = () => [['time', 'Fahrt eintragen'], ['pay', 'Gehaltsabrechnung'], ['set', 'Einstellungen']];
-const SECS = () => [['Fahrer', [['drivers', chef ? 'Fahrer und Löhne' : 'Fahrer'], ['plan', 'Dienstplan'], ...(chef || cfg().statStaff ? [['stat', 'Statistik']] : [])]],
-  ...(chef ? [['Chef', [['mail', 'E-Mail-Versand'], ['rules', 'Kürzel und Regeln'], ['log', 'Protokoll'], ['pin', 'Chef-PIN'], ['data', 'Daten einlesen und sichern']]]] : []), ['Programm', [['pc', 'Dieser PC'], ['help', 'Hilfe']]]];
+const SECS = () => [ // Kacheln im Einstellungsmenü: [Kennung, Titel, Beschreibung, Bild]
+  ['Fahrer', [['drivers', chef ? 'Fahrer und Löhne' : 'Fahrer', chef ? 'Anlegen, ändern, Stundenlohn' : 'Alle Fahrer im Überblick', '<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-7 7-7s7 3 7 7M16 4a4 4 0 0 1 0 8M18 14c3 1 4 4 4 7"/>'],
+    ['plan', 'Dienstplan', 'Wer fährt wann, Ausfälle und Vertretung', '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 2v5M16 2v5"/>'],
+    ...(chef || cfg().statStaff ? [['stat', 'Statistik', 'Wer fährt schnell, wer langsam', '<path d="M4 21V11M10 21V4M16 21v-7M22 21H2"/>']] : [])]],
+  ...(chef ? [['Gehalt und Verwaltung', [['mail', 'E-Mail-Versand', 'Adresse und Text für die Gehälter', '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>'],
+    ['rules', 'Kürzel und Regeln', 'Mitarbeiter-Kürzel, Abzug, Mindestlohn', '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>'],
+    ['log', 'Protokoll', 'Wer hat wann was eingetragen', '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>'],
+    ['data', 'Daten einlesen und sichern', 'Import-Datei und Sicherungen', '<path d="M12 3v12M7 10l5 5 5-5M3 17v3a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1v-3"/>']]]] : []),
+  ['Programm', [['pc', chef ? 'PIN und dieser PC' : 'Dieser PC', chef ? 'PIN ändern, PC-Name, Datenordner' : 'PC-Name und Datenordner', '<rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>'],
+    ['help', 'Hilfe', 'Alles kurz erklärt', '<circle cx="12" cy="12" r="10"/><path d="M9 9a3 3 0 1 1 4 3c-1 .5-1 1-1 2M12 17.5h.01"/>']]]];
 const mark = m => m > cfg().long ? '<span class="tag o" title="länger als üblich">▲ lang</span>' : m < cfg().short ? '<span class="tag b" title="kürzer als üblich">▼ kurz</span>' : '';
 
 function vTime(){
@@ -704,10 +713,10 @@ function outliers(all){ const md = {}; for (const k of ['m', 'n']) { const l = a
   return all.map(e => { const r = md[e.ty], df = r ? e.m - r : 0; let why = ''; if (r && Math.abs(df) >= 30 && Math.abs(df) / r >= .35) why = `${hm(Math.abs(df))} ${df > 0 ? 'länger' : 'kürzer'} als üblich (${TYP[e.ty]} meist ${hm(r)})`; else if (e.m > cfg().long) why = `über der Grenze von ${hrs(cfg().long)}`; return why ? { ...e, why, up: df > 0 || e.m > cfg().long } : null; }).filter(Boolean).reverse(); }
 function chartTime(all, d, dom){ // Punktdiagramm je Fahrer, gleiche Achsen
   const W = 1240, h = 190, L = 44, R = 118, T = 12, Bt = 26, { a, b, top } = dom, X = x => L + 8 + (D(x) - D(a)) / Math.max(864e5, D(b) - D(a)) * (W - L - R - 16), Y = m => T + (1 - m / top) * (h - T - Bt), l = all.filter(e => e.d === d.id), md = median(l.map(e => e.m)); let g = '';
-  for (let v = 0; v <= top; v += 60 * (top > 480 ? 2 : 1)) g += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#ece6dc"/><text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end">${v / 60} h</text>`;
+  for (let v = 0; v <= top; v += 60 * (top > 480 ? 2 : 1)) g += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#dfeaf3"/><text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end">${v / 60} h</text>`;
   const n = Math.min(8, Math.max(1, Math.round((D(b) - D(a)) / 864e5))); for (let i = 0; i <= n; i++) { const x = addDays(a, Math.round((D(b) - D(a)) / 864e5 * i / n)); g += `<text x="${X(x)}" y="${h - 6}" text-anchor="middle">${x.slice(8)}.${x.slice(5, 7)}.</text>`; }
   const ref = [[cfg().long, 'lang ab'], [cfg().short, 'kurz bis'], [md, 'üblich']].filter(q => q[0] <= top).sort((p, q) => q[0] - p[0]); let ly = -99;
-  for (const [v, t] of ref) { const y = Math.max(Y(v) + 4, ly + 15); ly = y; g += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#6b6470" stroke-width="1.5" ${t === 'üblich' ? '' : 'stroke-dasharray="6 4"'} opacity="${t === 'üblich' ? .9 : .55}"/><text x="${W - R + 6}" y="${y}">${t} ${nf(v / 60)} h</text>`; }
+  for (const [v, t] of ref) { const y = Math.max(Y(v) + 4, ly + 15); ly = y; g += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#4f6578" stroke-width="1.5" ${t === 'üblich' ? '' : 'stroke-dasharray="6 4"'} opacity="${t === 'üblich' ? .9 : .55}"/><text x="${W - R + 6}" y="${y}">${t} ${nf(v / 60)} h</text>`; }
   return `<h3 class="row" style="margin-top:14px">${sw(d)}${esc(d.name)}</h3><svg viewBox="0 0 ${W} ${h}" width="100%" role="img" aria-label="Dauer der Fahrten von ${esc(d.name)}">${g}${l.map(e => `<g class="hot" data-a="entry" data-id="${esc(e.id)}" data-tip="${esc(`${fdw(e.date)}, ${e.s}–${e.e}\n${hm(e.m)} · ${TYP[e.ty]}${e.stops ? `\n${e.stops} Stopps · ${nf(e.m / e.stops, 1)} Min. je Stopp` : ''}${e.note ? '\n' + e.note : ''}`)}"><circle cx="${X(e.date)}" cy="${Y(e.m)}" r="13" fill="transparent"/><circle cx="${X(e.date)}" cy="${Y(e.m)}" r="5.5" fill="${esc(d.color)}" stroke="#fff" stroke-width="2"/></g>`).join('')}</svg>`;
 }
 function vStat(){
@@ -738,14 +747,16 @@ function vLog(){
 }
 
 /* ---------- Einstellungen ---------- */
+const tile = (a, [k, t, d, p]) => `<button class="stile" data-a="${a}" data-k="${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg><div><b>${t}</b><span>${d}</span></div></button>`;
 function vSet(){
-  const S = SECS(), ids = S.flatMap(g => g[1].map(x => x[0])); if (!ids.includes(setSec)) setSec = ids[0];
-  return `<div class="setwrap"><div class="setnav">${S.map(([t, l]) => `<h4>${t}</h4>${l.map(([k, n]) => `<button class="${setSec === k ? 'on' : ''}" data-a="sec" data-k="${k}">${n}</button>`).join('')}`).join('')}${chef ? '' : '<h4>Chef</h4><button data-a="login">🔒 Als Chef anmelden</button>'}</div><div>${SEC[setSec]()}</div></div>`;
+  const S = SECS(); if (setSec && !S.some(g => g[1].some(x => x[0] === setSec))) setSec = '';
+  if (setSec) return `<p style="margin:0 0 14px"><button class="btn" data-a="sec" data-k="">‹ Alle Einstellungen</button></p>${SEC[setSec]()}`;
+  return `<h2 style="font-size:25px;margin-bottom:18px">Einstellungen</h2>${S.map(([t, l]) => `<h3>${t}</h3><div class="sgrid">${l.map(x => tile('sec', x)).join('')}</div>`).join('')}${chef ? '' : `<h3>Chef</h3><div class="sgrid">${tile('login', ['', 'Als Chef anmelden', 'Mit PIN, für Gehälter und Verwaltung', '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>'])}</div>`}`;
 }
 const saveBar = '<div class="row" style="margin-bottom:16px"><button class="btn pri">Speichern</button><b class="derr" id="seterr"></b></div>';
 const vPc = () => `<section class="card"><h2>Dieser PC</h2><form data-form="pc"><div class="row" style="align-items:flex-end;margin-top:10px">${fld('Name dieses PCs (steht im Protokoll)', `<input id="pcname" name="pcname" maxlength="30" value="${esc(ls.get('pcname') || '')}" placeholder="z. B. Kasse 1">`)}<button class="btn">Speichern</button></div></form><p>Datenordner: <b>${demo ? 'Probemodus (nichts wird gespeichert)' : esc(fs?.dir?.name || '–')}</b> ${demo ? '<button class="lnk" data-a="leaveDemo">Probemodus beenden</button>' : '<button class="lnk" data-a="folder">anderen Ordner wählen</button>'}</p><p class="mut">Programmversion ${APP_VERSION}</p></section>`;
 const vMail = () => { const s = cset(); return `<form data-form="mail"><section class="card"><h2>E-Mail-Versand</h2><p>„Als Mail senden“ öffnet dein Mailprogramm. Empfänger, Betreff und Gehälter stehen schon drin, du klickst nur noch auf Senden.</p><div class="form">${fld('Empfänger, z. B. Steuerberater (mehrere mit Komma)', inp('mail', s.mail, 'placeholder="lohn@steuerberater.de"'), 'full')}${fld('Text am Anfang', `<textarea name="intro" rows="3">${esc(s.intro)}</textarea>`, 'full')}${fld('Text am Ende', `<textarea name="outro" rows="3">${esc(s.outro)}</textarea>`, 'full')}</div></section>${saveBar}</form>`; };
-const vPin = () => { const h = recs.get('vault')?.h?.at(-1); return `<section class="card"><h2>Chef-PIN</h2><p>PIN vergessen? Bei der Anmeldung auf „PIN vergessen?“ klicken und eine neue festlegen. Ein Code ist nicht nötig.</p>${h ? `<p class="mut">Zuletzt ${esc(h.a)}: ${fts(h.at)}, PC ${esc(h.p)}</p>` : ''}<button class="btn" data-a="pinChange">PIN ändern</button></section>`; };
+const vPin = () => { const h = recs.get('vault')?.h?.at(-1); return `<section class="card"><h2>Chef-PIN</h2><p>PIN vergessen? Bei der Anmeldung auf „PIN vergessen?“ klicken und eine neue festlegen. Ein Code ist nicht nötig.</p>${h ? `<p class="mut">Zuletzt ${esc(h.a)}: ${fts(h.at)}, ${esc(h.p)}</p>` : ''}<button class="btn" data-a="pinChange">PIN ändern</button></section>`; };
 const vData = () => `<section class="card"><h2>Fahrten aus Excel einlesen</h2><p>Hier die Import-Datei auswählen. Was schon vorhanden ist, wird nicht doppelt angelegt.</p><button class="btn pri" data-a="importJson">Import-Datei auswählen …</button></section><section class="card"><h2>Sicherung</h2><p>Jeden Tag wird automatisch eine Sicherung im Ordner „${BACKUP_DIR}“ abgelegt.</p><div class="row"><button class="btn" data-a="bakNow">Jetzt sichern</button><button class="btn" data-a="bakRestore">Sicherung zurückholen …</button></div></section>`;
 function vRules(){
   const c = cfg(), s = cset(), ly = Object.keys(s.lim).sort();
@@ -818,10 +829,11 @@ ${chef ? `<details open><summary>Chef: Monat abschließen (Cut)</summary><p>In d
 <details><summary>Chef: Löhne, Vorschüsse, Abzug</summary><p>Unter Einstellungen → „Fahrer und Löhne“ hat jeder Fahrer einen eigenen Stundenlohn, auf Wunsch mit „Gültig ab“. Vorschüsse, Zulagen und Auslagen buchst du in der „Gehaltsabrechnung“. Der Abzug (üblich 3,6 % Rentenbeitrag beim Minijob) ist je Fahrer einstellbar.</p></details>
 <details><summary>Chef: PIN vergessen? Wie sicher ist das?</summary><p>Bei der Anmeldung auf „PIN vergessen?“ klicken und eine neue PIN festlegen. Ein Code ist nicht nötig, alle Daten bleiben erhalten.</p><p>Das kann jeder am PC tun. Die PIN verhindert also nur, dass jemand die Löhne nebenbei sieht. Jede neue PIN steht mit Uhrzeit und PC im Protokoll, und die bisherige PIN funktioniert dann nicht mehr.</p></details>` : ''}
 <details><summary>Als eigene App in Edge installieren</summary><p>Die Internetadresse des Programms in Edge öffnen, dann ··· → „Apps“ → „Fahrerzeiten“ installieren. Es bekommt ein eigenes Fenster, ein eigenes Symbol (Lieferwagen auf hellblau) und einen eigenen Platz in der Taskleiste, getrennt von anderen Programmen.</p></details>
+<details><summary>Neue Version oder neues Symbol erscheint nicht</summary><p>Eine neue Version meldet sich oben mit einem gelben Balken: „Jetzt aktualisieren“ anklicken. Welche Version läuft, steht unter Einstellungen → „${chef ? 'PIN und dieser PC' : 'Dieser PC'}“.</p><p>Das Symbol in der Taskleiste merkt sich Windows. Ist es noch das alte: Taskleisten-Symbol lösen, die App in Edge deinstallieren und neu installieren. Die Daten liegen im gemeinsamen Ordner und bleiben erhalten; danach den Datenordner einmal neu auswählen, falls gefragt wird.</p></details>
 <details><summary>Oben steht „Keine Verbindung“</summary><p>Prüfen, ob das Netzlaufwerk im Explorer erreichbar ist. Das Programm verbindet sich danach von selbst. Solange keine Verbindung besteht, wird nichts gespeichert, und das Programm sagt das auch.</p></details></section>`;
 
 /* ---------- Aufbau und Bedienung ---------- */
-const VIEWS = { time: vTime, pay: vPay, set: vSet }, SEC = { drivers: vDrivers, plan: vPlan, stat: vStat, mail: vMail, rules: vRules, log: vLog, pin: vPin, data: vData, pc: vPc, help: vHelp };
+const VIEWS = { time: vTime, pay: vPay, set: vSet }, SEC = { drivers: vDrivers, plan: vPlan, stat: vStat, mail: vMail, rules: vRules, log: vLog, data: vData, pc: () => (chef ? vPin() : '') + vPc(), help: vHelp };
 let setDirty = false;
 function render(){
   if (!fs) return; if (!TABS().some(t => t[0] === tab)) tab = 'time';
@@ -840,7 +852,7 @@ function render(){
 function status(){ const e = $('#st'); if (!e) return; const d = new Date(lastSync); e.innerHTML = `<span class="dot ${online ? 'ok' : 'err'}"></span>${online ? (demo ? 'Probemodus' : 'Verbunden ' + p2(d.getHours()) + ':' + p2(d.getMinutes())) : 'Keine Verbindung zum Datenordner'}`; }
 const cutBy = id => I().cut.find(c => c.id === id);
 const A = {
-  tab: e => { tab = e.k; setDirty = false; cutOpen = null; paySub = ''; render(); scrollTo(0, 0); if (tab === 'pay' && !chef) login(); }, sec: e => { setSec = e.k; setDirty = false; render(); scrollTo(0, 0); }, goPlan: () => { tab = 'set'; setSec = 'plan'; setDirty = false; render(); scrollTo(0, 0); }, login, lock: lockChef,
+  tab: e => { tab = e.k; setSec = ''; setDirty = false; cutOpen = null; paySub = ''; render(); scrollTo(0, 0); if (tab === 'pay' && !chef) login(); }, sec: e => { setSec = e.k; setDirty = false; render(); scrollTo(0, 0); }, goPlan: () => { tab = 'set'; setSec = 'plan'; setDirty = false; render(); scrollTo(0, 0); }, login, lock: lockChef,
   pick: e => { draft.d = draft.d === e.id ? '' : e.id; render(); if (draft.d) $(draft.s ? '#f-e' : '#f-s')?.focus(); }, newErsatz: () => driverDlg(null, 'ersatz', id => { draft.d = id; }), entry: e => entryDlg(e.id),
   fillMissing: e => { draft = { ...newDraft(e.date), d: e.id }; render(); scrollTo(0, 0); $('#f-s').focus(); }, excAus: e => ausDlg(e.id, e.date, e.slot), excNew: extraDlg, excEdit: e => excEdit(e.id), slot: e => slotDlg(e.id), wk: e => { weekOff = +e.n ? weekOff + +e.n : 0; render(); },
   driver: e => driverDlg(e.id), driverNew: e => driverDlg(null, e.k), wage: e => wageDlg(e.id), adj: e => adjDlg(e.id), cut: cutDlg,
@@ -850,7 +862,7 @@ const A = {
   pinChange,
   bakNow: async () => { try { await fs.backup(`sicherung-${today()}-${Date.now()}.json`, snapshotText()); toast('✓ Sicherung gespeichert'); } catch (x) { toast('Sicherung hat nicht geklappt: ' + x.message); } }, bakRestore: bakDlg,
   importJson: async () => { const f = await pickFile(); if (!f) return; try { const n = await importData(JSON.parse(await f.text())); toast(n ? `✓ ${n} Fahrten übernommen` : 'Alles schon vorhanden, nichts übernommen'); } catch (x) { dlg({ title: 'Einlesen hat nicht geklappt', body: `<p>${esc(x instanceof SyntaxError ? 'Die Datei ist beschädigt.' : x.message)}</p>`, ok: 'OK', cancel: '' }); } },
-  folder: () => chooseFolder(), connect: () => connect(), demo: startDemo, leaveDemo: () => { location.search ? location.search = '' : location.reload(); }
+  update: () => location.reload(), folder: () => chooseFolder(), connect: () => connect(), demo: startDemo, leaveDemo: () => { location.search ? location.search = '' : location.reload(); }
 };
 document.addEventListener('click', ev => { const k = ev.target.closest('[data-kz]'); if (k) { const box = k.closest('form'), i = box.querySelector('#f-kz, [name=kz]'); i.value = k.dataset.kz; if (i.id === 'f-kz') draft.kz = k.dataset.kz; return; } const b = ev.target.closest('[data-a]'); if (b && !b.disabled) { ev.preventDefault(); A[b.dataset.a]?.({ ...b.dataset }); } });
 document.addEventListener('keydown', ev => { if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.matches?.('tr[data-a]')) { ev.preventDefault(); ev.target.click(); } });
@@ -895,8 +907,13 @@ async function tick(){
     if (due && Date.now() - lastAct > 4000) { due = false; if (day !== today()) { if (draft.date === day && !draft.s) draft.date = today(); day = today(); } render(); } else status(); } catch (e) { online = false; lastErr = e; status(); }
 }
 /* Updates (nur wenn über GitHub Pages geöffnet): still neu laden, wenn gerade niemand arbeitet */
-async function checkUpdate(){ if (!location.protocol.startsWith('http') || demo) return; try { const v = (await (await fetch('version.json', { cache: 'no-store' })).json()).version; if (v && v !== APP_VERSION) { const quiet = () => !chef && !document.querySelector('dialog') && !draft.d && !draft.s && !draft.note && Date.now() - lastAct > 60000; const t = setInterval(() => { if (quiet()) { clearInterval(t); location.reload(); } }, 5000); clearInterval(updT); } } catch {} }
-let updT = 0;
+async function checkUpdate(){ // zeigt neue Versionen sofort an und lädt von selbst neu, sobald niemand arbeitet
+  if (!location.protocol.startsWith('http') || $('#upd')) return;
+  try { const v = (await (await fetch('version.json', { cache: 'no-store' })).json()).version; if (!v || v === APP_VERSION || $('#upd')) return;
+    document.body.insertAdjacentHTML('afterbegin', `<div id="upd">Neue Version ${esc(v)} ist da. <button class="btn" data-a="update">Jetzt aktualisieren</button></div>`);
+    setInterval(() => { if (!demo && !chef && !document.querySelector('dialog') && !draft.d && !draft.s && !draft.note && Date.now() - lastAct > 60000) location.reload(); }, 5000);
+  } catch {}
+}
 
 /* ---------- Probemodus ---------- */
 async function startDemo(){
@@ -911,7 +928,7 @@ async function startDemo(){
 (async function start(){
   if (new URLSearchParams(location.search).has('demo')) { await startDemo(); }
   else { handle = window.showDirectoryPicker ? await idbGet('dir') : null; if (!handle) welcome(); else { let p = 'prompt'; try { p = await handle.queryPermission({ mode: 'readwrite' }); } catch {} p === 'granted' ? await begin(new FolderFS(handle)) : welcome('', true); } }
-  setInterval(tick, 5000); updT = setInterval(checkUpdate, 15 * 60000); setTimeout(checkUpdate, 20000);
+  setInterval(tick, 5000); setInterval(checkUpdate, 5 * 60000); setTimeout(checkUpdate, 3000); addEventListener('focus', checkUpdate);
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
 })();
 </script>
