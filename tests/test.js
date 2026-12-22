@@ -85,5 +85,6 @@ let n = 0; const ok = (c, t) => { assert(c, 'FEHLER: ' + t); n++; console.log(' 
 
   console.log('Probemodus'); const d = await pc('ccc3'); await d.goto(url + '?demo'); await d.locator('nav').waitFor(); await d.waitForTimeout(3000); ok(await d.evaluate(() => I().entry.length > 60 && I().cut.length >= 3), 'Beispieldaten geladen');
   ok(JSON.parse(fs.readFileSync(path.join(root, 'version.json'))).version === await d.evaluate(() => APP_VERSION), 'Versionsnummern stimmen überein');
+  const mf = JSON.parse(fs.readFileSync(path.join(root, 'manifest.json'))); ok(mf.id === '/Fahrerzeiten/' && mf.name === 'Fahrerzeiten', 'eigene App-Kennung für Edge');
   ok(!errs.length, 'keine JavaScript-Fehler ' + errs.join(' | ')); console.log(`\nALLES OK (${n} Prüfungen)`); await b.close(); srv.close();
 })().catch(e => { console.error(e.message.slice(0, 1500), (e.stack || '').split('\n').filter(l => l.includes('test.js')).slice(0, 2).join('\n')); process.exit(1); });

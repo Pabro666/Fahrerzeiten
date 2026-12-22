@@ -8,6 +8,7 @@ Der Nutzer ist kein Programmierer. Einfach erklären, auf Deutsch. Bei jeder Än
 - Eine Datei (`index.html`), keine Bibliotheken, keine Verbindung ins Internet (CSP erlaubt nur die eigene Adresse).
 - Farbe dieses Programms: Aubergine `#4a2b45` mit Gold `#b8975a` (jedes Programm des Nutzers hat eine eigene Farbe).
 - Läuft über GitHub Pages neben anderen Programmen des Nutzers auf derselben Adresse: localStorage-Schlüssel immer mit `fz-`, IndexedDB `fahrerzeiten`, Cache `fahrerzeiten-app`.
+- **App-Kennung:** `id` in `manifest.json` ist `/Fahrerzeiten/` und darf nie geändert werden. Edge rechnet die `id` ab der Hauptadresse, nicht ab dem Ordner: `./` wäre dieselbe Kennung wie beim Kalender, und Edge hielte beide für ein Programm.
 
 ## Update-Ablauf
 1. `index.html` ändern, Version in `APP_VERSION` **und** `version.json` gleich hochzählen.

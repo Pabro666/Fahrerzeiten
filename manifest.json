@@ -5,7 +5,7 @@
   "lang": "de",
   "start_url": "./",
   "scope": "./",
-  "id": "./",
+  "id": "/Fahrerzeiten/",
   "display": "standalone",
   "background_color": "#f6f3ee",
   "theme_color": "#4a2b45",
