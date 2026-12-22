@@ -5,7 +5,7 @@
   "lang": "de",
   "start_url": "./",
   "scope": "./",
-  "id": "/Fahrerzeiten/",
+  "id": "/Fahrerzeiten/app",
   "display": "standalone",
   "background_color": "#eef7fe",
   "theme_color": "#8ccbf7",
