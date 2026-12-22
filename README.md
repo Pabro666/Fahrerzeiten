@@ -24,11 +24,11 @@ Zum Ausprobieren ohne Ordner: Adresse mit `?demo` am Ende öffnen (Chef-PIN 1234
 | Ersatzfahrer anlegen, Dienstplan ansehen, Ausfall/Vertretung | ✓ | ✓ |
 | Reguläre Fahrtage festlegen | – | ✓ |
 | Statistik | nur wenn freigegeben | ✓ |
-| Stundenlöhne, Gehälter, Vorschüsse, Cut, Protokoll | – | ✓ |
+| Stundenlöhne, Gehälter, Vorschüsse, Monatsgehälter auswerten, Protokoll | – | ✓ |
 
 ## Aufbau
 
-Drei Reiter: **Fahrt eintragen**, **Gehaltsabrechnung** (nur mit PIN: Cut, aktuelles Gehalt, letzte Gehälter, Mail, Kopieren, Auflisten) und **Einstellungen** (Fahrer, Dienstplan, Statistik und alles Übrige).
+Drei Reiter: **Fahrt eintragen**, **Gehaltsabrechnung** (nur mit PIN: Monatsgehälter auswerten, aktuelles Gehalt, letzte Gehälter, Mail, Kopieren, Auflisten) und **Einstellungen** (Fahrer, Dienstplan, Statistik und alles Übrige).
 
 ## Test
 
