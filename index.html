@@ -7,6 +7,7 @@
 <meta name="theme-color" content="#4a2b45">
 <meta name="robots" content="noindex">
 <title>Fahrerzeiten</title>
+<link rel="manifest" href="manifest.json">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234a2b45'/%3E%3Cpath d='M8 20h28v24H8zM38 27h10l8 9v8H38z' fill='%23fff'/%3E%3Ccircle cx='19' cy='46' r='6' fill='%23b8975a' stroke='%234a2b45' stroke-width='3'/%3E%3Ccircle cx='46' cy='46' r='6' fill='%23b8975a' stroke='%234a2b45' stroke-width='3'/%3E%3C/svg%3E">
 <style>
 :root{--main:#4a2b45;--main2:#6a4263;--gold:#b8975a;--gold-l:#f1e8d6;--bg:#f6f3ee;--card:#fff;--line:#e3ddd2;--text:#231c22;--muted:#6b6470;
@@ -76,7 +77,7 @@ code{background:#f0ebe2;border-radius:5px;padding:1px 6px}.rec{font:600 21px/1.5
    Fahrerzeiten – Zeiterfassung und Lohnübersicht für Fahrer
    Eine Datei, keine Bibliotheken, kein Server. Hinweise: CLAUDE.md
    ===================================================================== */
-const APP_VERSION = '1.0';
+const APP_VERSION = '1.1';
 const DATA_DIR = 'Daten', BACKUP_DIR = 'Sicherungen';
 
 /* ---------- Hilfen ---------- */
@@ -739,6 +740,7 @@ const vHelp = () => `<section class="card"><h2>Kurzanleitung</h2>
 ${chef ? `<details open><summary>Chef: Monat abschließen (Cut)</summary><p>Unter „Gehälter“ → „✂ Cut setzen“. Stichtag prüfen, Übersicht ansehen, bestätigen. Ab dann zählt alles Neue zum nächsten Monat. Wird später noch eine ältere Fahrt eingetragen, erscheint sie als „Nachtrag“ im nächsten Monat.</p><p>Danach unter „Abrechnungen“ drucken, als Excel-Datei speichern oder als Text an den Steuerberater schicken. Der letzte Cut lässt sich rückgängig machen.</p></details>
 <details><summary>Chef: Löhne, Vorschüsse, Abzug</summary><p>Unter „Fahrer“ → „Lohn“ hat jeder Fahrer einen eigenen Stundenlohn, auf Wunsch mit „Gültig ab“. Vorschüsse, Zulagen und Auslagen buchst du unter „Gehälter“. Der Abzug (üblich 3,6 % Rentenbeitrag beim Minijob) ist je Fahrer einstellbar.</p></details>
 <details><summary>Chef: Wie sicher sind die Löhne?</summary><p>Löhne und Abrechnungen liegen verschlüsselt im Datenordner und sind nur mit PIN oder Wiederherstellungscode lesbar. Eine 4-stellige PIN hält Neugierige ab, ein Fachmann mit Zugriff auf den Ordner könnte sie aber durchprobieren. Wer mehr Schutz möchte, nimmt ein längeres Passwort.</p></details>` : ''}
+<details><summary>Als eigene App in Edge installieren</summary><p>Die Internetadresse des Programms in Edge öffnen, dann ··· → „Apps“ → „Fahrerzeiten“ installieren. Es bekommt ein eigenes Fenster, ein eigenes Symbol (weißer Lieferwagen auf Aubergine) und einen eigenen Platz in der Taskleiste, getrennt von anderen Programmen.</p></details>
 <details><summary>Oben steht „Keine Verbindung“</summary><p>Prüfen, ob das Netzlaufwerk im Explorer erreichbar ist. Das Programm verbindet sich danach von selbst. Solange keine Verbindung besteht, wird nichts gespeichert, und das Programm sagt das auch.</p></details></section>`;
 
 /* ---------- Aufbau und Bedienung ---------- */
