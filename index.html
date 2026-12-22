@@ -63,7 +63,7 @@ dialog form{padding:20px 22px}dialog h2{margin-bottom:12px}.dbtn{display:flex;ga
 .welcome{max-width:640px;margin:8vh auto;text-align:center}.welcome .btn{font-size:16px;padding:12px 22px}
 details{margin:6px 0}summary{cursor:pointer;font-weight:600;color:var(--main)}
 svg text{font:12px "Segoe UI",system-ui,sans-serif;fill:var(--muted)}.hot{cursor:pointer}
-code{background:#f0ebe2;border-radius:5px;padding:1px 6px}.rec{font:600 21px/1.5 Consolas,monospace;letter-spacing:2px;background:var(--gold-l);border-radius:10px;padding:12px;text-align:center;user-select:all}
+code{background:#f0ebe2;border-radius:5px;padding:1px 6px}
 #today{background:none;border:0;text-align:left;cursor:pointer;font:inherit;font-size:13.5px}#today:hover{text-decoration:underline}
 .setwrap{display:grid;grid-template-columns:250px minmax(0,1fr);gap:20px;align-items:start}.setnav{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px;position:sticky;top:64px}
 .setnav h4{margin:12px 10px 4px;font-size:12.5px;color:var(--muted);font-weight:600}.setnav h4:first-child{margin-top:4px}.setnav button{display:block;width:100%;text-align:left;border:0;background:none;border-radius:9px;padding:9px 12px;cursor:pointer}.setnav button:hover{background:#f7f2f5}.setnav button.on{background:var(--main);color:#fff;font-weight:600}
@@ -85,7 +85,7 @@ code{background:#f0ebe2;border-radius:5px;padding:1px 6px}.rec{font:600 21px/1.5
    Eine Datei, keine Bibliotheken, kein Server. Hinweise: CLAUDE.md
    ===================================================================== */
 const LOGO = `<defs><linearGradient id="h-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9dcff"/><stop offset="1" stop-color="#5bb4f2"/></linearGradient><linearGradient id="h-b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e3ebf3"/></linearGradient></defs><rect width="512" height="512" fill="url(#h-bg)"/><ellipse cx="256" cy="368" rx="186" ry="13" fill="#2f7fb8" opacity=".35"/><path d="M78 338V190Q78 164 104 164H300Q330 164 348 186L388 238L420 250Q440 257 440 280V326Q440 344 422 344H84Q78 344 78 338Z" fill="url(#h-b)"/><path d="M78 300H440V326Q440 344 422 344H84Q78 344 78 338Z" fill="#1d4f7c"/><path d="M286 188H300Q318 188 329 202L357 238H286Z" fill="#1f3a56"/><path d="M300 188L322 238H338L311 189Z" fill="#fff" opacity=".22"/><path d="M270 184V300" stroke="#b9c8d6" stroke-width="5"/><path d="M100 188H246" stroke="#cfdbe6" stroke-width="6" stroke-linecap="round"/><rect x="288" y="256" width="24" height="8" rx="4" fill="#8fa3b5"/><path d="M440 272H424Q414 272 414 281Q414 290 424 290H440Z" fill="#ffd45e"/><rect x="78" y="256" width="11" height="32" rx="4" fill="#e4483d"/><path d="M118 344A48 48 0 0 1 214 344ZM310 344A48 48 0 0 1 406 344Z" fill="#12314d"/><g fill="#26313c"><circle cx="166" cy="344" r="37"/><circle cx="358" cy="344" r="37"/></g><g fill="#dfe6ec"><circle cx="166" cy="344" r="19"/><circle cx="358" cy="344" r="19"/></g><g fill="#8494a3"><circle cx="166" cy="344" r="6"/><circle cx="358" cy="344" r="6"/></g>`;
-const APP_VERSION = '1.2';
+const APP_VERSION = '1.3';
 const DATA_DIR = 'Daten', BACKUP_DIR = 'Sicherungen';
 
 /* ---------- Hilfen ---------- */
@@ -217,7 +217,9 @@ async function dailyBackup(){
 
 /* ---------- Verschlüsselung des Chef-Bereichs ----------
    Löhne, Vorschüsse, Abrechnungen liegen verschlüsselt in den Dateien (AES-256-GCM).
-   Der Datenschlüssel ist zweimal verpackt: mit der Chef-PIN und mit dem Wiederherstellungscode. */
+   Bewusste Entscheidung des Betreibers: einfache PIN, die sich ohne Code neu setzen lässt. Dafür liegt der Datenschlüssel
+   auch offen im Datensatz „vault“ (Feld open). Die PIN ist also eine Sperre gegen versehentliches Hinsehen, kein Tresor.
+   Ältere Datenbestände haben kein open, sondern einen Wiederherstellungscode (rec); open kommt bei der nächsten Anmeldung dazu. */
 const te = new TextEncoder(), td = new TextDecoder(), ITER = 600000;
 const b64 = u => { let s = ''; u = new Uint8Array(u); for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode(...u.subarray(i, i + 8192)); return btoa(s); };
 const ub64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
@@ -236,15 +238,15 @@ async function decryptAll(){
   idx = null;
 }
 const vault = () => recs.get('vault')?.d;
-const recCode = () => { const A = 'ACDEFGHJKMNPQRTWXY34679'; let s = ''; while (s.length < 16) { const b = rnd(1)[0]; if (b < 253) s += A[b % 23]; } return s.match(/.{4}/g).join('-'); };
 const normCode = s => String(s).toUpperCase().replace(/[^A-Z0-9]/g, '');
+const vaultRec = (o, act) => ({ id: 'vault', t: 'vault', d: { ...vault(), ...o }, h: [...(recs.get('vault')?.h || []), ...(act ? [{ at: Date.now(), k: 'Chef', p: pcName(), a: act }] : [])].slice(-20) });
 async function createVault(pin){
-  const raw = rnd(32), code = recCode(), d = { vid: uid(), pin: await wrap(raw, pin), rec: await wrap(raw, normCode(code)) };
-  await save(() => { if (vault()) throw new UserErr('Es gibt schon eine Chef-PIN. Bitte mit dieser anmelden.'); return [{ id: 'vault', t: 'vault', d }]; });
-  await openChef(raw); return code;
+  const raw = rnd(32), d = { vid: uid(), pin: await wrap(raw, pin), open: b64(raw) };
+  await save(() => { if (vault()) throw new UserErr('Es gibt schon eine Chef-PIN. Bitte mit dieser anmelden.'); return [vaultRec(d, 'festgelegt')]; });
+  await openChef(raw);
 }
 async function openChef(raw){ chef = { raw, key: await impKey(raw), dec: new Map() }; await decryptAll(); lastAct = Date.now(); render(); }
-function lockChef(){ chef = null; idx = null; paySub = ''; cutOpen = null; setDirty = false; document.querySelectorAll('dialog').forEach(d => d.remove()); $('#print').innerHTML = ''; render(); }
+function lockChef(){ chef = null; idx = null; logQ = ''; paySub = ''; cutOpen = null; setDirty = false; document.querySelectorAll('dialog').forEach(d => d.remove()); $('#print').innerHTML = ''; render(); }
 
 /* ---------- Datensätze ----------
    offen: driver, entry, slot, exc, set, cut (nur Liste der Fahrten) · verschlüsselt (t:'x'): wage, adj, pay, cset, cut.e */
@@ -728,7 +730,7 @@ function vStat(){
 
 /* ---------- Protokoll ---------- */
 function vLog(){
-  if (!chef) return ''; const T = { entry: 'Fahrt', driver: 'Fahrer', slot: 'Fahrtag', exc: 'Dienstplan-Änderung', cut: 'Cut', set: 'Einstellungen', wage: 'Lohn', adj: 'Buchung', pay: 'Zahlstatus', cset: 'Chef-Einstellungen' }, out = [];
+  if (!chef) return ''; const T = { entry: 'Fahrt', driver: 'Fahrer', slot: 'Fahrtag', exc: 'Dienstplan-Änderung', cut: 'Cut', set: 'Einstellungen', wage: 'Lohn', adj: 'Buchung', pay: 'Zahlstatus', cset: 'Chef-Einstellungen', vault: 'Chef-PIN' }, out = [];
   const desc = (t, d) => t === 'entry' ? `${drv(d.d).name}, ${fdw(d.date)}, ${d.s}–${d.e}` : t === 'driver' ? d.name : t === 'slot' ? `${drv(d.d).name}, ${WD[d.wd]} ${d.s}` : t === 'exc' ? `${drv(d.d).name}, ${fdw(d.date)}, ${d.k === 'aus' ? 'fällt aus' : 'zusätzlich'}` : t === 'cut' ? mLabel(d.label) : t === 'wage' ? drv(d.d).name + ': ' + (d.hist || []).map(h => eur(h.ct) + (h.from > '2000-01-01' ? ' ab ' + fd(h.from) : '')).join(', ') + `, Abzug ${nf(d.ded / 100, 1)} %` : t === 'adj' ? `${drv(d.d).name}: ${ADJ[d.k]?.[0]} ${eur(d.ct)}` : t === 'pay' ? `${drv(d.d).name}: ${PAYST[d.st]}` : '';
   for (const r of recs.values()) { const x = r.t === 'x' ? chef.dec.get(r.id)?.x : r; if (!x?.h) continue; x.h.forEach((h, i) => out.push({ r, t: x.t, h, last: i === x.h.length - 1, txt: desc(x.t, x.d) })); }
   const q = logQ.toLowerCase(), l = out.filter(o => !q || `${T[o.t]} ${o.txt} ${o.h.k} ${o.h.a} ${o.h.p} ${fts(o.h.at)}`.toLowerCase().includes(q)).sort((a, b) => b.h.at - a.h.at);
@@ -743,7 +745,7 @@ function vSet(){
 const saveBar = '<div class="row" style="margin-bottom:16px"><button class="btn pri">Speichern</button><b class="derr" id="seterr"></b></div>';
 const vPc = () => `<section class="card"><h2>Dieser PC</h2><form data-form="pc"><div class="row" style="align-items:flex-end;margin-top:10px">${fld('Name dieses PCs (steht im Protokoll)', `<input id="pcname" name="pcname" maxlength="30" value="${esc(ls.get('pcname') || '')}" placeholder="z. B. Kasse 1">`)}<button class="btn">Speichern</button></div></form><p>Datenordner: <b>${demo ? 'Probemodus (nichts wird gespeichert)' : esc(fs?.dir?.name || '–')}</b> ${demo ? '<button class="lnk" data-a="leaveDemo">Probemodus beenden</button>' : '<button class="lnk" data-a="folder">anderen Ordner wählen</button>'}</p><p class="mut">Programmversion ${APP_VERSION}</p></section>`;
 const vMail = () => { const s = cset(); return `<form data-form="mail"><section class="card"><h2>E-Mail-Versand</h2><p>„Als Mail senden“ öffnet dein Mailprogramm. Empfänger, Betreff und Gehälter stehen schon drin, du klickst nur noch auf Senden.</p><div class="form">${fld('Empfänger, z. B. Steuerberater (mehrere mit Komma)', inp('mail', s.mail, 'placeholder="lohn@steuerberater.de"'), 'full')}${fld('Text am Anfang', `<textarea name="intro" rows="3">${esc(s.intro)}</textarea>`, 'full')}${fld('Text am Ende', `<textarea name="outro" rows="3">${esc(s.outro)}</textarea>`, 'full')}</div></section>${saveBar}</form>`; };
-const vPin = () => `<section class="card"><h2>Chef-PIN</h2><div class="row" style="margin-top:10px"><button class="btn" data-a="pinChange">PIN ändern</button><button class="btn" data-a="recNew">Neuen Wiederherstellungscode erzeugen</button></div></section>`;
+const vPin = () => { const h = recs.get('vault')?.h?.at(-1); return `<section class="card"><h2>Chef-PIN</h2><p>PIN vergessen? Bei der Anmeldung auf „PIN vergessen?“ klicken und eine neue festlegen. Ein Code ist nicht nötig.</p>${h ? `<p class="mut">Zuletzt ${esc(h.a)}: ${fts(h.at)}, PC ${esc(h.p)}</p>` : ''}<button class="btn" data-a="pinChange">PIN ändern</button></section>`; };
 const vData = () => `<section class="card"><h2>Fahrten aus Excel einlesen</h2><p>Hier die Import-Datei auswählen. Was schon vorhanden ist, wird nicht doppelt angelegt.</p><button class="btn pri" data-a="importJson">Import-Datei auswählen …</button></section><section class="card"><h2>Sicherung</h2><p>Jeden Tag wird automatisch eine Sicherung im Ordner „${BACKUP_DIR}“ abgelegt.</p><div class="row"><button class="btn" data-a="bakNow">Jetzt sichern</button><button class="btn" data-a="bakRestore">Sicherung zurückholen …</button></div></section>`;
 function vRules(){
   const c = cfg(), s = cset(), ly = Object.keys(s.lim).sort();
@@ -766,16 +768,18 @@ async function saveSettings(f){
 }
 const chkPin = (a, b) => { if (a.length < 4) throw new UserErr('Die PIN braucht mindestens 4 Zeichen.'); if (a !== b) throw new UserErr('Die beiden Eingaben sind nicht gleich.'); };
 const PINF = (l, n) => fld(l, inp(n, '', 'type="password" autocomplete="new-password"'));
-const showCode = code => new Promise(r => { const d = dlg({ title: 'Wiederherstellungscode aufschreiben', cancel: '', ok: 'Ich habe ihn aufgeschrieben', body: `<p>Falls die PIN vergessen wird, kommt man nur mit diesem Code wieder an die Löhne. Er wird <b>nur jetzt</b> angezeigt.</p><div class="rec">${code}</div><p>Bitte aufschreiben und sicher verwahren, nicht am PC.</p>`, run: () => {} }); d.addEventListener('close', r); });
-function pinSetup(){ dlg({ title: 'Chef-PIN festlegen', body: `<p>Mit der PIN schützt du Löhne, Gehälter und den Cut. Mitarbeiter arbeiten ohne PIN.</p><div class="form">${PINF('PIN (mindestens 4 Zeichen)', 'a')}${PINF('PIN wiederholen', 'b')}</div><p class="mut">4 Ziffern reichen gegen neugierige Blicke. Ein längeres Passwort schützt deutlich besser.</p>`, ok: 'PIN festlegen', run: async d => { chkPin(d.val('a'), d.val('b')); const code = await createVault(d.val('a')); setTimeout(() => showCode(code)); } }); }
-let fails = 0, blockUntil = 0;
+function pinSetup(){ dlg({ title: 'Chef-PIN festlegen', body: `<p>Mit der PIN schützt du Löhne, Gehälter und den Cut. Mitarbeiter arbeiten ohne PIN.</p><div class="form">${PINF('PIN (mindestens 4 Zeichen)', 'a')}${PINF('PIN wiederholen', 'b')}</div><p class="mut">4 Ziffern reichen. Vergessen ist nicht schlimm: Bei der Anmeldung lässt sich jederzeit eine neue PIN festlegen.</p>`, ok: 'PIN festlegen', run: async d => { chkPin(d.val('a'), d.val('b')); await createVault(d.val('a')); toast('✓ PIN festgelegt'); } }); }
 function login(){
   if (!vault()) return pinSetup();
   dlg({ title: 'Als Chef anmelden', ok: 'Anmelden', body: `<div class="form">${fld('Chef-PIN', inp('pin', '', 'type="password" autocomplete="off"'))}</div><p><button type="button" class="lnk" data-fg>PIN vergessen?</button></p>`, init: d => { d.querySelector('[name=pin]').focus(); d.querySelector('[data-fg]').onclick = () => { d.close2(); recover(); }; },
-    run: async d => { if (Date.now() < blockUntil) throw new UserErr(`Zu viele Fehlversuche. Bitte ${Math.ceil((blockUntil - Date.now()) / 1000)} Sekunden warten.`); const raw = await unwrap(vault().pin, d.val('pin')); if (!raw) { if (++fails >= 5) blockUntil = Date.now() + 30000 * (fails - 4); d.querySelector('[name=pin]').value = ''; throw new UserErr('Die PIN ist falsch.'); } fails = 0; await openChef(raw); } });
+    run: async d => { const raw = await unwrap(vault().pin, d.val('pin')); if (!raw) { d.querySelector('[name=pin]').value = ''; throw new UserErr('Die PIN ist falsch.'); } await openChef(raw); if (!vault().open) await save(() => [vaultRec({ open: b64(raw) })]).catch(() => {}); } });
 }
-function recover(){ dlg({ title: 'PIN vergessen', ok: 'Neue PIN speichern', body: `<div class="form">${fld('Wiederherstellungscode', inp('c', '', 'placeholder="XXXX-XXXX-XXXX-XXXX"'), 'full')}${PINF('Neue PIN', 'a')}${PINF('Neue PIN wiederholen', 'b')}</div>`, run: async d => { chkPin(d.val('a'), d.val('b')); const raw = await unwrap(vault().rec, normCode(d.val('c'))); if (!raw) throw new UserErr('Der Code stimmt nicht.'); const pin = await wrap(raw, d.val('a')); await save(() => [{ id: 'vault', t: 'vault', d: { ...vault(), pin } }]); await openChef(raw); toast('✓ Neue PIN gespeichert'); } }); }
-function pinChange(){ dlg({ title: 'PIN ändern', body: `<div class="form">${PINF('Bisherige PIN', 'o')}${PINF('Neue PIN', 'a')}${PINF('Neue PIN wiederholen', 'b')}</div>`, run: async d => { chkPin(d.val('a'), d.val('b')); if (!await unwrap(vault().pin, d.val('o'))) throw new UserErr('Die bisherige PIN ist falsch.'); const pin = await wrap(chef.raw, d.val('a')); await save(() => [{ id: 'vault', t: 'vault', d: { ...vault(), pin } }]); toast('✓ PIN geändert'); } }); }
+function recover(){
+  const old = !vault().open; // alter Datenbestand, an dem sich seit Version 1.3 noch niemand angemeldet hat
+  dlg({ title: 'Neue PIN festlegen', ok: 'Neue PIN speichern', body: `<p>Die alte PIN gilt danach nicht mehr. Löhne und Abrechnungen bleiben erhalten. Die Änderung steht im Protokoll.</p><div class="form">${old ? fld('Wiederherstellungscode (nur dieses eine Mal nötig)', inp('c', '', 'placeholder="XXXX-XXXX-XXXX-XXXX"'), 'full') : ''}${PINF('Neue PIN', 'a')}${PINF('Neue PIN wiederholen', 'b')}</div>`,
+    run: async d => { chkPin(d.val('a'), d.val('b')); const raw = vault().open ? ub64(vault().open) : await unwrap(vault().rec, normCode(d.val('c'))); if (!raw) throw new UserErr('Der Code stimmt nicht.'); const pin = await wrap(raw, d.val('a')); await save(() => [vaultRec({ pin, open: b64(raw) }, 'vergessen und neu festgelegt')]); await openChef(raw); toast('✓ Neue PIN gespeichert'); } });
+}
+function pinChange(){ dlg({ title: 'PIN ändern', body: `<div class="form">${PINF('Bisherige PIN', 'o')}${PINF('Neue PIN', 'a')}${PINF('Neue PIN wiederholen', 'b')}</div>`, run: async d => { chkPin(d.val('a'), d.val('b')); if (!await unwrap(vault().pin, d.val('o'))) throw new UserErr('Die bisherige PIN ist falsch.'); const pin = await wrap(chef.raw, d.val('a')); await save(() => [vaultRec({ pin }, 'geändert')]); toast('✓ PIN geändert'); } }); }
 
 /* ---------- Sicherung und Startdaten ---------- */
 const pickFile = () => new Promise(r => { const i = document.createElement('input'); i.type = 'file'; i.accept = '.json'; i.onchange = () => r(i.files[0]); i.click(); });
@@ -812,7 +816,7 @@ ${chef ? `<details open><summary>Chef: Monat abschließen (Cut)</summary><p>In d
 <details open><summary>Chef: Gehälter mailen, kopieren, auflisten</summary><p>„✉ Als Mail senden“ öffnet dein Mailprogramm mit fertigem Text an die Adresse aus Einstellungen → E-Mail-Versand. „📋 Kopieren“ legt die Gehälter in die Zwischenablage, einfügen mit Strg + V.</p><p>„Gehälter auflisten“ zeigt das aktuelle Gehalt, einzelne Monate, ein Jahr oder einen Zeitraum von – bis, auf Wunsch mit jeder Fahrt. Die Liste lässt sich kopieren, mailen, drucken oder als Excel-Datei speichern.</p></details>
 <details><summary>Chef: Fahrten aus Excel einlesen</summary><p>Einstellungen → „Daten einlesen und sichern“ → „Import-Datei auswählen“. Schon vorhandene Fahrten werden nicht doppelt angelegt.</p></details>
 <details><summary>Chef: Löhne, Vorschüsse, Abzug</summary><p>Unter Einstellungen → „Fahrer und Löhne“ hat jeder Fahrer einen eigenen Stundenlohn, auf Wunsch mit „Gültig ab“. Vorschüsse, Zulagen und Auslagen buchst du in der „Gehaltsabrechnung“. Der Abzug (üblich 3,6 % Rentenbeitrag beim Minijob) ist je Fahrer einstellbar.</p></details>
-<details><summary>Chef: Wie sicher sind die Löhne?</summary><p>Löhne und Abrechnungen liegen verschlüsselt im Datenordner und sind nur mit PIN oder Wiederherstellungscode lesbar. Eine 4-stellige PIN hält Neugierige ab, ein Fachmann mit Zugriff auf den Ordner könnte sie aber durchprobieren. Wer mehr Schutz möchte, nimmt ein längeres Passwort.</p></details>` : ''}
+<details><summary>Chef: PIN vergessen? Wie sicher ist das?</summary><p>Bei der Anmeldung auf „PIN vergessen?“ klicken und eine neue PIN festlegen. Ein Code ist nicht nötig, alle Daten bleiben erhalten.</p><p>Das kann jeder am PC tun. Die PIN verhindert also nur, dass jemand die Löhne nebenbei sieht. Jede neue PIN steht mit Uhrzeit und PC im Protokoll, und die bisherige PIN funktioniert dann nicht mehr.</p></details>` : ''}
 <details><summary>Als eigene App in Edge installieren</summary><p>Die Internetadresse des Programms in Edge öffnen, dann ··· → „Apps“ → „Fahrerzeiten“ installieren. Es bekommt ein eigenes Fenster, ein eigenes Symbol (Lieferwagen auf hellblau) und einen eigenen Platz in der Taskleiste, getrennt von anderen Programmen.</p></details>
 <details><summary>Oben steht „Keine Verbindung“</summary><p>Prüfen, ob das Netzlaufwerk im Explorer erreichbar ist. Das Programm verbindet sich danach von selbst. Solange keine Verbindung besteht, wird nichts gespeichert, und das Programm sagt das auch.</p></details></section>`;
 
@@ -843,7 +847,7 @@ const A = {
   cutOpen: e => { paySub = 'cut'; cutOpen = e.id; render(); scrollTo(0, 0); }, cutBack: () => { paySub = ''; cutOpen = null; render(); }, year: () => { paySub = 'year'; render(); scrollTo(0, 0); }, moreCuts: () => { allCuts = !allCuts; render(); }, list: listDlg, copyG: e => copyList([groupById(e.id)]), mailG: e => mailList([groupById(e.id)]).catch?.(x => toast(x.message)), cutUndo: e => undoCut(e.id), cutPrint: e => printCut(cutBy(e.id)), slip: e => printSlip(cutBy(e.id), e.d),
   cutXlsx: e => { const c = cutBy(e.id); download(xlsx(listSheets([cutGroup(c)])), `Fahrerloehne ${c.label}.xlsx`); }, yearXlsx: () => download(xlsx(listSheets(yearData(yearSel).cs.map(cutGroup))), `Fahrerloehne Jahr ${yearSel}.xlsx`),
   restore: async e => { try { await save(() => { const o = recs.get(e.id); if (!o.del) return []; const { del, ...r } = mk(e.id, 'entry', o.d, 'Chef', 'wiederhergestellt'); return [r]; }); toast('✓ Wiederhergestellt'); } catch (x) { toast(x.message); } },
-  pinChange, recNew: async () => { if (!await ask('Neuer Wiederherstellungscode', '<p>Der bisherige Code gilt danach nicht mehr.</p>', 'Neuen Code erzeugen')) return; try { const c = recCode(), rec = await wrap(chef.raw, normCode(c)); await save(() => [{ id: 'vault', t: 'vault', d: { ...vault(), rec } }]); showCode(c); } catch (x) { toast(x.message); } },
+  pinChange,
   bakNow: async () => { try { await fs.backup(`sicherung-${today()}-${Date.now()}.json`, snapshotText()); toast('✓ Sicherung gespeichert'); } catch (x) { toast('Sicherung hat nicht geklappt: ' + x.message); } }, bakRestore: bakDlg,
   importJson: async () => { const f = await pickFile(); if (!f) return; try { const n = await importData(JSON.parse(await f.text())); toast(n ? `✓ ${n} Fahrten übernommen` : 'Alles schon vorhanden, nichts übernommen'); } catch (x) { dlg({ title: 'Einlesen hat nicht geklappt', body: `<p>${esc(x instanceof SyntaxError ? 'Die Datei ist beschädigt.' : x.message)}</p>`, ok: 'OK', cancel: '' }); } },
   folder: () => chooseFolder(), connect: () => connect(), demo: startDemo, leaveDemo: () => { location.search ? location.search = '' : location.reload(); }
