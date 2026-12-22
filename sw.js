@@ -1,7 +1,7 @@
 /* Service Worker: macht das Programm als Edge-App installierbar und ohne Internet startbar.
    Es werden nur Programmdateien gespeichert, niemals Fahrerzeiten oder Löhne. */
 const CACHE = 'fahrerzeiten-app';
-const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
+const FILES = ['./', './index.html', './manifest.json', './auto-192.png', './auto-512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {

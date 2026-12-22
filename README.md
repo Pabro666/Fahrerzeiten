@@ -26,6 +26,10 @@ Zum Ausprobieren ohne Ordner: Adresse mit `?demo` am Ende öffnen (Chef-PIN 1234
 | Statistik | nur wenn freigegeben | ✓ |
 | Stundenlöhne, Gehälter, Vorschüsse, Cut, Protokoll | – | ✓ |
 
+## Aufbau
+
+Drei Reiter: **Fahrt eintragen**, **Gehaltsabrechnung** (nur mit PIN: Cut, aktuelles Gehalt, letzte Gehälter, Mail, Kopieren, Auflisten) und **Einstellungen** (Fahrer, Dienstplan, Statistik und alles Übrige).
+
 ## Test
 
 `node tests/test.js` (benötigt Playwright mit Chromium)

@@ -9,6 +9,9 @@ Der Nutzer ist kein Programmierer. Einfach erklären, auf Deutsch. Bei jeder Än
 - Farbe dieses Programms: Aubergine `#4a2b45` mit Gold `#b8975a` (jedes Programm des Nutzers hat eine eigene Farbe).
 - Läuft über GitHub Pages neben anderen Programmen des Nutzers auf derselben Adresse: localStorage-Schlüssel immer mit `fz-`, IndexedDB `fahrerzeiten`, Cache `fahrerzeiten-app`.
 - **App-Kennung:** `id` in `manifest.json` ist `/Fahrerzeiten/` und darf nie geändert werden. Edge rechnet die `id` ab der Hauptadresse, nicht ab dem Ordner: `./` wäre dieselbe Kennung wie beim Kalender, und Edge hielte beide für ein Programm.
+- **Übersichtlichkeit (ausdrücklicher Wunsch):** Es gibt genau drei Reiter: „Fahrt eintragen“, „Gehaltsabrechnung“, „Einstellungen“. Neues kommt ins Menü der Einstellungen (`SECS`, `SEC`), nie als neuer Reiter. Die Gehaltsabrechnung beginnt immer mit dem Cut, dann aktuelles Gehalt, dann letzte Gehälter.
+- **Icon:** weißer Lieferwagen auf Hellblau (`auto-192.png`, `auto-512.png`, `LOGO`). Bei Änderungen neue Dateinamen vergeben, sonst übernehmen installierte Apps das Bild nicht.
+- **Mail:** nur über `mailto:` (kein Server). Lange Listen gehen über die Zwischenablage (Grenze rund 1900 Zeichen).
 
 ## Update-Ablauf
 1. `index.html` ändern, Version in `APP_VERSION` **und** `version.json` gleich hochzählen.
@@ -22,6 +25,9 @@ Der Nutzer ist kein Programmierer. Einfach erklären, auf Deutsch. Bei jeder Än
 - `save(fn)`: liest zuerst frisch, `fn` prüft gegen den neuesten Stand und darf `UserErr` werfen, erst dann wird geschrieben. Beschädigte Dateien werden nie überschrieben.
 - Offen: `driver`, `entry`, `slot` (reguläre Fahrtage), `exc` (Ausfall `aus` / Zusatz `extra`), `set`, `cut` (Liste der Fahrt-IDs). `h` ist der Verlauf.
 - Verschlüsselt (AES-GCM, `t:'x'`, Feld `e`): `wage`, `adj` (Vorschuss `vor`, Zulage `plus`, Auslagen `ausl`), `pay` (Zahlstatus), `cset`; beim `cut` zusätzlich `e` mit der eingefrorenen Abrechnung. Schlüssel im Datensatz `vault`, verpackt mit PIN und mit Wiederherstellungscode (PBKDF2, 600 000 Runden). Neue Lohndaten **immer** verschlüsselt ablegen (`mkx`) und Notizen mit Beträgen nie in offene Felder schreiben.
+
+## Import
+`importData`: Format `fahrerzeiten-import` mit `drivers`, `entries`, `slots`, `wages`, `kz`, `cuts` (früher `cut`). Feste IDs, mehrfaches Einlesen legt nichts doppelt an. Echte Import-Dateien gehören nie ins Repository.
 
 ## Cut
 Eine Fahrt gehört zu einem Monat, weil ihre ID im `cut` steht, nicht wegen ihres Datums. Alles ohne Cut ist offen. Spät eingetragene Fahrten landen so automatisch im nächsten Monat („Nachtrag“). Die Abrechnung ist eine Momentaufnahme; spätere Lohnänderungen ändern sie nicht. Nur der letzte Cut lässt sich aufheben.
