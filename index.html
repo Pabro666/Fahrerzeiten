@@ -86,7 +86,7 @@ code{background:#e4eff8;border-radius:5px;padding:1px 6px}
    Eine Datei, keine Bibliotheken, kein Server. Hinweise: CLAUDE.md
    ===================================================================== */
 const LOGO = `<defs><linearGradient id="h-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9dcff"/><stop offset="1" stop-color="#5bb4f2"/></linearGradient><linearGradient id="h-b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e3ebf3"/></linearGradient></defs><rect width="512" height="512" fill="url(#h-bg)"/><ellipse cx="256" cy="368" rx="186" ry="13" fill="#2f7fb8" opacity=".35"/><path d="M78 338V190Q78 164 104 164H300Q330 164 348 186L388 238L420 250Q440 257 440 280V326Q440 344 422 344H84Q78 344 78 338Z" fill="url(#h-b)"/><path d="M78 300H440V326Q440 344 422 344H84Q78 344 78 338Z" fill="#1d4f7c"/><path d="M286 188H300Q318 188 329 202L357 238H286Z" fill="#1f3a56"/><path d="M300 188L322 238H338L311 189Z" fill="#fff" opacity=".22"/><path d="M270 184V300" stroke="#b9c8d6" stroke-width="5"/><path d="M100 188H246" stroke="#cfdbe6" stroke-width="6" stroke-linecap="round"/><rect x="288" y="256" width="24" height="8" rx="4" fill="#8fa3b5"/><path d="M440 272H424Q414 272 414 281Q414 290 424 290H440Z" fill="#ffd45e"/><rect x="78" y="256" width="11" height="32" rx="4" fill="#e4483d"/><path d="M118 344A48 48 0 0 1 214 344ZM310 344A48 48 0 0 1 406 344Z" fill="#12314d"/><g fill="#26313c"><circle cx="166" cy="344" r="37"/><circle cx="358" cy="344" r="37"/></g><g fill="#dfe6ec"><circle cx="166" cy="344" r="19"/><circle cx="358" cy="344" r="19"/></g><g fill="#8494a3"><circle cx="166" cy="344" r="6"/><circle cx="358" cy="344" r="6"/></g>`;
-const APP_VERSION = '1.9';
+const APP_VERSION = '1.10';
 const DATA_DIR = 'Daten', BACKUP_DIR = 'Sicherungen';
 
 /* ---------- Hilfen ---------- */
@@ -121,6 +121,9 @@ function holidays(y){ // Feiertage Nordrhein-Westfalen
   return HOLC[y] = { [y + '-01-01']: 'Neujahr', [addDays(o, -2)]: 'Karfreitag', [addDays(o, 1)]: 'Ostermontag', [y + '-05-01']: 'Tag der Arbeit', [addDays(o, 39)]: 'Christi Himmelfahrt', [addDays(o, 50)]: 'Pfingstmontag', [addDays(o, 60)]: 'Fronleichnam', [y + '-10-03']: 'Tag der Deutschen Einheit', [y + '-11-01']: 'Allerheiligen', [y + '-12-25']: '1. Weihnachtstag', [y + '-12-26']: '2. Weihnachtstag' };
 }
 const holiday = iso => holidays(+iso.slice(0, 4))[iso] || '';
+const noWork = iso => holiday(iso) || (wday(iso) > 5 ? 'Wochenende' : '');
+/* Zeiten werden am Folgetag eingetragen: letzter Arbeitstag (Mo–Fr, kein Feiertag) vor dem angegebenen Tag */
+function workdayBefore(iso){ let d = addDays(iso, -1); while (noWork(d)) d = addDays(d, -1); return d; }
 /* Zeiten in Minuten, Geld in Cent – damit gibt es keine Rundungsfehler */
 const toM = t => +t.slice(0, 2) * 60 + +t.slice(3);
 const mins = e => Math.max(0, toM(e.e) - toM(e.s) + (e.korr || 0));
@@ -378,7 +381,7 @@ function needKz(v){ v = v.trim(); if (!v) throw new UserErr('Bitte dein Kürzel 
 /* ---------- Fahrten eintragen ---------- */
 const drvOpts = (cur, all) => I().driver.filter(d => all || !d.off || d.id === cur).map(d => [d.id, d.name + (d.kind === 'ersatz' ? ' (Ersatz)' : '')]);
 let draft = newDraft();
-function newDraft(date = today()){ return { d: '', date, s: '', e: '', korr: '', stops: '', note: '', kz: '' }; }
+function newDraft(date = workdayBefore(today())){ return { d: '', date, s: '', e: '', korr: '', stops: '', note: '', kz: '' }; }
 function checkEntry(x){ // prüft und liefert sauberen Datensatz
   if (!x.d || !I().dById.has(x.d)) throw new UserErr('Bitte einen Fahrer auswählen.');
   if (!isDate(x.date)) throw new UserErr('Bitte ein gültiges Datum eintragen.');
@@ -404,7 +407,7 @@ async function confirmEntry(r, id){ // Rückfragen bei Auffälligkeiten
 const guardOpen = id => { if (I().closed.has(id)) throw new UserErr('Diese Fahrt ist bereits abgerechnet und kann nicht mehr geändert werden.'); if (!recs.get(id) || recs.get(id).del) throw new UserErr('Diese Fahrt wurde inzwischen gelöscht.'); };
 async function submitDraft(){
   const er = $('#ferr'), btn = $('#fsave'); if (btn.disabled) return; er.textContent = ''; btn.disabled = true;
-  try { const r = checkEntry(draft); if (!await confirmEntry(r)) return; const id = 'e-' + uid(); await save(() => [mk(id, 'entry', r, r.kz)]); const n = drv(r.d).name; draft = newDraft(r.date); render(); toast(`✓ Gespeichert: ${n}, ${fdw(r.date)}, ${hrs(mins(r))}`); }
+  try { const r = checkEntry(draft); if (!await confirmEntry(r)) return; const id = 'e-' + uid(); await save(() => [mk(id, 'entry', r, r.kz)]); const n = drv(r.d).name; draft = newDraft(); render(); toast(`✓ Gespeichert: ${n}, ${fdw(r.date)}, ${hrs(mins(r))}`); }
   catch (e) { if (!(e instanceof UserErr)) console.error(e); if ($('#ferr')) $('#ferr').textContent = e.message; } finally { if ($('#fsave')) $('#fsave').disabled = false; }
 }
 function histHtml(r){
@@ -559,7 +562,7 @@ function vTime(){
     ${l.length ? `<div class="scroll"><table><thead><tr><th>Tag</th><th>Start</th><th>Ende</th><th class="num">Stunden</th><th>Kürzel</th><th></th></tr></thead><tbody>${l.map(e => `<tr class="click" tabindex="0" data-a="entry" data-id="${esc(e.id)}"><td>${fdw(e.date)}</td><td>${e.s}</td><td>${e.e}</td><td class="num">${nf(mins(e) / 60)}</td><td>${esc(e.kz)}</td><td>${mark(mins(e), e.date)} ${e.korr ? `<span class="tag" title="Korrektur">${e.korr > 0 ? '+' : ''}${e.korr} Min</span>` : ''} ${per === 'open' && lc && e.date <= lc.upTo ? '<span class="tag y" title="Fahrt aus einem schon abgerechneten Zeitraum">Nachtrag</span>' : ''} ${e.note ? `<small>${esc(e.note)}</small>` : ''}</td></tr>`).join('')}</tbody></table></div>` : '<p class="mut">Noch keine Fahrten.</p>'}</section>`; }).join('') || '<p class="mut">Keine Fahrten in diesem Zeitraum.</p>'}</div>`;
 }
 function durHint(){ const e = $('#fdur'); if (!e) return; const k = draft.korr === '' ? 0 : parseNum(draft.korr); const m = isTime(draft.s) && isTime(draft.e) ? toM(draft.e) - toM(draft.s) + (k || 0) : 0; e.innerHTML = m > 0 ? `${hm(m)} <small>(${hrs(m)})</small> ${isDate(draft.date) ? mark(m, draft.date) : ''}` : '';
-  const reg = draft.d && isDate(draft.date) ? toursOn(draft.date).find(t => t.d === draft.d && !t.off) : null; $('#freg').textContent = reg ? `Regulär laut Dienstplan: ${reg.s || ''}${reg.e ? '–' + reg.e : ''} Uhr` : ''; }
+  const reg = draft.d && isDate(draft.date) ? toursOn(draft.date).find(t => t.d === draft.d && !t.off) : null; $('#freg').innerHTML = isDate(draft.date) ? `Fahrt am <b>${WD[wday(draft.date)]}, ${fd(draft.date)}</b>${draft.date === today() ? ' (heute)' : draft.date === addDays(today(), -1) ? ' (gestern)' : ''}${noWork(draft.date) ? ` <span class="tag y">${noWork(draft.date)}</span>` : ''}${reg ? `, laut Dienstplan ${esc(reg.s || '')}${reg.e ? '–' + esc(reg.e) : ''} Uhr` : ''}` : ''; }
 
 function vPlan(){
   const t = today(), mon = addDays(t, 1 - wday(t) + weekOff * 7), W = { a: 'jede Woche', g: 'gerade KW', u: 'ungerade KW' };
@@ -893,7 +896,7 @@ async function importData(j){ // Mehrfaches Einlesen legt nichts doppelt an. Fah
 
 /* ---------- Hilfe ---------- */
 const vHelp = () => `<section class="card"><h2>Kurzanleitung</h2>
-<details open><summary>Fahrt eintragen</summary><p>Unter „Fahrt eintragen“ den Fahrer anklicken, Datum, Start und Ende eintragen, Kürzel wählen, „Speichern“. Die Fahrt erscheint nach wenigen Sekunden an allen PCs. Zum Ändern oder Löschen auf die Fahrt klicken.</p><p>Unter „Mehr angeben“: <b>Korrektur in Min.:</b> Zeit dazu- oder abrechnen, z. B. <code>60</code> für eine Stunde extra oder <code>-15</code> für eine Pause. <b>Stopps:</b> freiwillig, macht die Statistik genauer.</p></details>
+<details open><summary>Fahrt eintragen</summary><p>Unter „Fahrt eintragen“ den Fahrer anklicken, Start und Ende eintragen, Kürzel wählen, „Speichern“. Als Datum steht immer schon der letzte Arbeitstag da, weil die Zeiten am Folgetag eingetragen werden. Wochenenden und Feiertage (NRW) werden übersprungen. War die Fahrt an einem anderen Tag, einfach das Datum ändern. Die Fahrt erscheint nach wenigen Sekunden an allen PCs. Zum Ändern oder Löschen auf die Fahrt klicken.</p><p>Unter „Mehr angeben“: <b>Korrektur in Min.:</b> Zeit dazu- oder abrechnen, z. B. <code>60</code> für eine Stunde extra oder <code>-15</code> für eine Pause. <b>Stopps:</b> freiwillig, macht die Statistik genauer.</p></details>
 <details><summary>Ersatzfahrer</summary><p>„＋ Ersatzfahrer“ anklicken, Namen eintragen, fertig. Die Fahrten zählen sofort mit und stehen in der Gehaltsabrechnung. Fährt jemand nicht mehr, unter Einstellungen → Fahrer mit „Bearbeiten“ das Häkchen „Fährt nicht mehr“ setzen.</p></details>
 <details><summary>Dienstplan</summary><p>Der Dienstplan steht unter Einstellungen. Ein Klick auf „Heute …“ ganz oben führt direkt dorthin. Die regulären Fahrtage legt der Chef fest. Fällt jemand aus, auf die Fahrt klicken und bei Bedarf eine Vertretung wählen. Fehlt nach einem geplanten Fahrtag die Zeit, erinnert ein gelber Hinweis unter „Fahrt eintragen“.</p></details>
 ${chef ? `<details open><summary>Chef: Monatsgehälter auswerten</summary><p>In der „Gehaltsabrechnung“ ganz oben auf „Monatsgehälter auswerten“ klicken und wählen, bis zu welchem Tag ausgewertet wird: heute, bis zum 18., bis Monatsende oder ein beliebiger Tag. Übersicht prüfen, „Jetzt auswerten“. Alles danach zählt zum nächsten Monat. Wird später noch eine ältere Fahrt eingetragen, erscheint sie als „Nachtrag“ im nächsten Monat.</p><p><b>Rückgängig machen:</b> geht bei jedem Monat mit „↶ Rückgängig“. Die Fahrten sind dann wieder offen und lassen sich ändern. Beim nächsten Auswerten bietet das Programm den alten Stichtag wieder an.</p></details>
@@ -979,7 +982,7 @@ async function tick(){
   if (chef && Date.now() - lastAct > cfg().lock * 60000) lockChef();
   if (!fs) return;
   try { const was = online, ch = await locked(() => refresh(++ticks % 12 === 0)); if (ch || !was || day !== today()) due = true;
-    if (due && Date.now() - lastAct > 4000) { due = false; if (day !== today()) { if (draft.date === day && !draft.s) draft.date = today(); day = today(); } render(); } else status(); } catch (e) { online = false; lastErr = e; status(); }
+    if (due && Date.now() - lastAct > 4000) { due = false; if (day !== today()) { if (!draft.s && !draft.e) draft.date = newDraft().date; day = today(); } render(); } else status(); } catch (e) { online = false; lastErr = e; status(); }
 }
 /* Updates (nur wenn über GitHub Pages geöffnet): still neu laden, wenn gerade niemand arbeitet */
 async function checkUpdate(){ // zeigt neue Versionen sofort an und lädt von selbst neu, sobald niemand arbeitet

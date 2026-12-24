@@ -34,6 +34,9 @@ Der Nutzer ist kein Programmierer. Einfach erklären, auf Deutsch. Bei jeder Än
 
 Eine Fahrt gehört zu einem Monat, weil ihre ID im `cut` steht, nicht wegen ihres Datums. Alles ohne Auswertung ist offen. Spät eingetragene Fahrten landen so automatisch im nächsten Monat („Nachtrag“). Die Abrechnung ist eine Momentaufnahme; spätere Lohnänderungen ändern sie nicht. Jede Auswertung lässt sich rückgängig machen, auch ältere; `undone()` bietet den alten Stichtag wieder an. Sortiert wird nach `upTo`, nicht nach Zeitpunkt.
 
+## Datum beim Eintragen
+Zeiten werden am Folgetag eingetragen. Voreingestellt ist deshalb immer `workdayBefore(today())`: letzter Tag von Montag bis Freitag, der kein Feiertag in NRW ist. Nach dem Speichern und beim Tageswechsel springt das Datum dorthin zurück.
+
 ## Statistik
 Jede Fahrt wird durch den Richtwert ihres Wochentags geteilt (`rule(wd)` = [kurz, Richtwert, lang] in Minuten, eigene Werte in `set.week`). Bewertet wird der Median. Kein Vergleich Fahrer gegen Fahrer, weil sie meist an verschiedenen Tagen fahren. Mittwoch und Freitag sind ohne eigene Regel niedriger.
 
